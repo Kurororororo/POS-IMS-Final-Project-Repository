@@ -24,26 +24,26 @@ export default function POSTerminal({
       id: 'meal-a',
       name: 'Meal A: Classic Burger Combo',
       customization: 'STANDARD COMBO // FRIES (R) + SODA',
-      price: 8.50,
+      price: 279.00,
       quantity: 1
     },
     {
       id: 'meal-b',
       name: 'Meal B: Double Bacon Meal',
       customization: 'LARGE COMBO // EXTRA BACON',
-      price: 10.50,
+      price: 429.00,
       quantity: 1
     },
     {
       id: 'meal-e',
       name: 'Meal E: Kids Tender Meal',
       customization: 'REGULAR // APPLE SLICE, MILK',
-      price: 6.50,
+      price: 249.00,
       quantity: 1
     }
   ]);
 
-  const [cashTendered, setCashTendered] = useState(25.50);
+  const [cashTendered, setCashTendered] = useState(957.00);
   const [isProcessing, setIsProcessing] = useState(false);
 
   // Load menu items from API / connected live database

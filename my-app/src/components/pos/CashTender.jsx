@@ -2,8 +2,8 @@ import Keypad from './Keypad';
 import '../../styles/quickbite.css';
 
 export default function CashTender({
-  totalDue = 25.50,
-  cashTendered = 25.50,
+  totalDue = 957.00,
+  cashTendered = 957.00,
   onCashChange = () => {},
   onAcceptOrder = () => {},
   onPrintReceipt = () => {},
@@ -12,10 +12,10 @@ export default function CashTender({
 }) {
   const tenderShortcuts = [
     { label: `EXACT ₱${totalDue.toFixed(2)}`, value: totalDue },
-    { label: '₱30', value: 30.00 },
-    { label: '₱40', value: 40.00 },
-    { label: '₱50', value: 50.00 },
-    { label: '₱100', value: 100.00 }
+    { label: '₱500', value: 500.00 },
+    { label: '₱1000', value: 1000.00 },
+    { label: '₱1500', value: 1500.00 },
+    { label: '₱2000', value: 2000.00 }
   ];
 
   const changeDue = Math.max(0, cashTendered - totalDue);

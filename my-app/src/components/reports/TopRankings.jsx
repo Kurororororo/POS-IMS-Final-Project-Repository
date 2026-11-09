@@ -2,11 +2,11 @@ import '../../styles/quickbite.css';
 
 export default function TopRankings({
   rankings = [
-    { rank: 1, name: "Meal A (Classic Combo)", sku: "SET-001 · 1/4LB BURGER, FRIES, DRINK", unitsSold: 86, unitPrice: 8.50, totalRevenue: 731.00, share: 21.4 },
-    { rank: 2, name: "Meal B (Double Bacon Meal)", sku: "SET-002 · DOUBLE PATTY, BACON, LARGE FRIES", unitsSold: 52, unitPrice: 10.50, totalRevenue: 546.00, share: 16.0 },
-    { rank: 3, name: "Meal C (Crispy Chicken Combo)", sku: "SET-003 · SPICY TENDER SANDWICH, DRINK", unitsSold: 44, unitPrice: 9.00, totalRevenue: 396.00, share: 11.6 },
-    { rank: 4, name: "Meal E (Kids Tender Meal)", sku: "SET-005 · 3PC TENDERS, JUICE BOX, TOY", unitsSold: 23, unitPrice: 6.50, totalRevenue: 149.50, share: 4.4 },
-    { rank: 5, name: "Meal D (Veggie Delight)", sku: "SET-004 · PLANT PATTY, GARDEN SALAD, WATER", unitsSold: 10, unitPrice: 8.00, totalRevenue: 80.00, share: 2.3 }
+    { rank: 1, name: "Meal A (Classic Combo)", sku: "SET-001 · 1/4LB BURGER, FRIES, DRINK", unitsSold: 86, unitPrice: 279.00, totalRevenue: 23994.00, share: 35.2 },
+    { rank: 2, name: "Meal B (Double Bacon Meal)", sku: "SET-002 · DOUBLE PATTY, BACON, LARGE FRIES", unitsSold: 52, unitPrice: 429.00, totalRevenue: 22308.00, share: 32.7 },
+    { rank: 3, name: "Meal C (Crispy Chicken Combo)", sku: "SET-003 · SPICY TENDER SANDWICH, DRINK", unitsSold: 44, unitPrice: 299.00, totalRevenue: 13156.00, share: 19.3 },
+    { rank: 4, name: "Meal E (Kids Tender Meal)", sku: "SET-005 · 3PC TENDERS, JUICE BOX, TOY", unitsSold: 23, unitPrice: 249.00, totalRevenue: 5727.00, share: 8.4 },
+    { rank: 5, name: "Meal D (Veggie Delight)", sku: "SET-004 · PLANT PATTY, GARDEN SALAD, WATER", unitsSold: 10, unitPrice: 299.00, totalRevenue: 2990.00, share: 4.4 }
   ]
 }) {
   const totalUnits = rankings.reduce((sum, r) => sum + r.unitsSold, 0);
