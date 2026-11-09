@@ -1,7 +1,6 @@
-// QuickBite API Client - Connects to ASP.NET Core Web API / Supabase PostgreSQL
+// QuickBite API Client - Connects to ASP.NET Core Web API (Identity & JWT)
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'; // Defaults to true until backend is active
 
 class ApiClient {
   constructor() {
@@ -17,24 +16,23 @@ class ApiClient {
     }
   }
 
+  getToken() {
+    return this.token || localStorage.getItem('qb_token');
+  }
+
   getHeaders() {
     const headers = {
       'Content-Type': 'application/json',
       'Accept': 'application/json'
     };
-    if (this.token) {
-      headers['Authorization'] = `Bearer ${this.token}`;
+    const activeToken = this.getToken();
+    if (activeToken) {
+      headers['Authorization'] = `Bearer ${activeToken}`;
     }
     return headers;
   }
 
   async request(endpoint, options = {}, mockFallback = null) {
-    if (USE_MOCK && mockFallback) {
-      // Simulate realistic API latency
-      await new Promise(res => setTimeout(res, 120));
-      return typeof mockFallback === 'function' ? mockFallback() : mockFallback;
-    }
-
     try {
       const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         ...options,
@@ -52,7 +50,7 @@ class ApiClient {
       return await response.json();
     } catch (err) {
       if (mockFallback) {
-        console.warn(`[QuickBite API] Backend request failed (${err.message}). Falling back to mock data.`);
+        console.info(`[QuickBite API] Backend at ${API_BASE_URL} not reached (${err.message}). Using fallback.`);
         return typeof mockFallback === 'function' ? mockFallback() : mockFallback;
       }
       throw err;

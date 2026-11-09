@@ -1,0 +1,351 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using QuickBite.Api.Data;
+using QuickBite.Api.Models;
+using QuickBite.Api.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// 1. Relational Database (SQLite by default, swap to PostgreSQL/SQL Server in appsettings.json if needed)
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
+                       ?? "Data Source=quickbite_identity.db";
+
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlite(connectionString));
+
+// 2. ASP.NET Core Identity Configuration
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+{
+    // Friendly password policy for quick terminal checkout
+    options.Password.RequireDigit = true;
+    options.Password.RequiredLength = 8;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireLowercase = false;
+
+    // User settings
+    options.User.RequireUniqueEmail = true;
+})
+.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddDefaultTokenProviders();
+
+// 3. JWT Authentication Configuration
+var jwtConfig = builder.Configuration.GetSection("Jwt");
+var secretKey = jwtConfig["Key"] ?? "QuickBiteSuperSecretSecurityKey2026_HighContrastIndustrialPosIms!";
+var keyBytes = Encoding.UTF8.GetBytes(secretKey);
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.RequireHttpsMetadata = false;
+    options.SaveToken = true;
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
+        ValidateIssuer = true,
+        ValidIssuer = jwtConfig["Issuer"] ?? "QuickBiteAuth",
+        ValidateAudience = true,
+        ValidAudience = jwtConfig["Audience"] ?? "QuickBiteClient",
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.Zero
+    };
+});
+
+builder.Services.AddAuthorization();
+
+// 4. Custom Application Services
+builder.Services.AddScoped<ITokenService, TokenService>();
+
+// 5. CORS for React Frontend (Vite)
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+    {
+        policy.SetIsOriginAllowed(_ => true)
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
+    });
+});
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+
+// 6. Swagger Documentation
+builder.Services.AddSwaggerGen();
+
+var app = builder.Build();
+
+// 7. Ensure Relational Database and Seed Initial Roles & Users
+await DbSeeder.SeedAsync(app.Services);
+
+// 8. Swagger Middleware (Accessible at /swagger)
+app.UseSwagger();
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "QuickBite POS-IMS API v1");
+    c.RoutePrefix = "swagger";
+});
+
+app.UseCors("AllowFrontend");
+app.UseAuthentication();
+app.UseAuthorization();
+
+// 9. Root Landing Page at http://localhost:5000
+app.MapGet("/", () => Results.Content(GetLandingPageHtml(), "text/html"));
+
+// Health check endpoint
+app.MapGet("/api/health", () => Results.Ok(new
+{
+    status = "Healthy",
+    service = "QuickBite POS & IMS API",
+    identity = "ASP.NET Core Identity (Relational SQLite)",
+    timestamp = DateTime.UtcNow
+}));
+
+app.MapControllers();
+
+app.Run();
+
+static string GetLandingPageHtml() => """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickBite API · ASP.NET Core Identity & JWT</title>
+  <style>
+    :root {
+      --qb-black: #000000;
+      --qb-blue: #2563eb;
+      --qb-gray: #64748b;
+      --qb-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --qb-mono: 'JetBrains Mono', Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--qb-font);
+      background-color: #f8fafc;
+      color: #000000;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      background-color: #000000;
+      color: #ffffff;
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #000000;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .badge {
+      background-color: var(--qb-blue);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 8px;
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+    .status-pill {
+      font-family: var(--qb-mono);
+      font-size: 11px;
+      font-weight: 800;
+      background-color: #16a34a;
+      color: #ffffff;
+      padding: 4px 10px;
+      letter-spacing: 0.5px;
+    }
+    main {
+      max-width: 900px;
+      margin: 36px auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .card {
+      border: 1.5px solid #000000;
+      background-color: #ffffff;
+      padding: 28px 32px;
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 900;
+      margin: 0 0 8px 0;
+      text-transform: uppercase;
+      letter-spacing: -0.5px;
+    }
+    p {
+      color: var(--qb-gray);
+      font-size: 13.5px;
+      margin: 0 0 20px 0;
+      line-height: 1.5;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .metric {
+      border: 1px solid #000000;
+      padding: 14px;
+      background: #ffffff;
+    }
+    .metric-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--qb-gray);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .metric-value {
+      font-size: 13px;
+      font-weight: 900;
+      font-family: var(--qb-mono);
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 12px 20px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      border: 1.5px solid #000000;
+    }
+    .btn-primary {
+      background-color: var(--qb-blue);
+      color: #ffffff;
+      border-color: var(--qb-blue);
+    }
+    .btn-outline {
+      background-color: #ffffff;
+      color: #000000;
+    }
+    .test-box {
+      border: 1.5px solid #000000;
+      background-color: #ffffff;
+      padding: 24px;
+    }
+    .test-output {
+      background: #000000;
+      color: #10b981;
+      font-family: var(--qb-mono);
+      font-size: 12px;
+      padding: 16px;
+      margin-top: 14px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 260px;
+      overflow-y: auto;
+      border: 1px solid #000000;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-group">
+      <span class="badge">QB</span>
+      <span class="brand-title">QUICKBITE API SERVER</span>
+    </div>
+    <div class="status-pill">● ACTIVE // PORT 5000</div>
+  </header>
+
+  <main>
+    <div class="card">
+      <h1>ASP.NET Core Identity & JWT Backend</h1>
+      <p>
+        The relational identity database is operational. JWT authentication tokens are signed with HMAC-SHA256 and verified through ASP.NET Core Bearer middleware.
+      </p>
+
+      <div class="grid">
+        <div class="metric">
+          <div class="metric-label">Relational Database</div>
+          <div class="metric-value">SQLite (quickbite_identity.db)</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Authentication</div>
+          <div class="metric-value">ASP.NET Core Identity (JWT)</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Identity Roles</div>
+          <div class="metric-value">Cashier · Supplier · Manager</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a href="/swagger" class="btn btn-primary" target="_blank">📘 Open Swagger UI (/swagger)</a>
+        <a href="http://localhost:5173" class="btn btn-outline" target="_blank">🛒 Launch React Frontend (Port 5173)</a>
+        <a href="/api/health" class="btn btn-outline" target="_blank">🩺 Health Endpoint (/api/health)</a>
+      </div>
+    </div>
+
+    <div class="test-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong style="font-size:13px; text-transform:uppercase;">Live JWT Authentication Tester:</strong>
+        <span style="font-size:11px; color:#64748b; font-family:var(--qb-mono);">POST /api/auth/login</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="testLogin('cashier@quickbite.internal', 'Password123!')">
+          Test Cashier (EMP-9402)
+        </button>
+        <button class="btn btn-outline" onclick="testLogin('supplier@quickbite.internal', 'Password123!')">
+          Test Supplier (EMP-5520)
+        </button>
+        <button class="btn btn-outline" onclick="testLogin('manager@quickbite.internal', 'Password123!')">
+          Test Manager (EMP-8011)
+        </button>
+      </div>
+
+      <div class="test-output" id="output">Click any test button above to execute a live authentication request against ASP.NET Core Identity.</div>
+    </div>
+  </main>
+
+  <script>
+    async function testLogin(email, password) {
+      const output = document.getElementById('output');
+      output.innerText = 'Calling POST /api/auth/login with credentials (' + email + ')...';
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ usernameOrEmail: email, password: password, rememberWorkstation: true })
+        });
+        const data = await res.json();
+        output.innerText = JSON.stringify(data, null, 2);
+      } catch (err) {
+        output.innerText = 'Error: ' + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
+""";

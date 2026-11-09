@@ -7,6 +7,7 @@ export { default as MetricCard } from './common/MetricCard';
 // Authentication
 export { default as SignInCard } from './auth/SignInCard';
 export { default as CreateAccountCard } from './auth/CreateAccountCard';
+export { default as LoginScreen } from './auth/LoginScreen';
 
 // POS Terminal
 export { default as MealCard } from './pos/MealCard';

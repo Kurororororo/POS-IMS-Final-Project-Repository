@@ -8,6 +8,7 @@ import { INITIAL_SET_MEALS } from '../../constants/mockData';
 import '../../styles/quickbite.css';
 
 export default function POSTerminal({
+  currentUser = null,
   onSwitchUser = () => {},
   onOrderCompleted = () => {}
 }) {
@@ -45,11 +46,20 @@ export default function POSTerminal({
   const [cashTendered, setCashTendered] = useState(25.50);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // Load menu items from API or mock
+  // Load menu items from API / connected live database
+  const loadMenu = async () => {
+    const data = await posService.getMenuCatalog(selectedCategory);
+    if (data && data.length) setMeals(data);
+  };
+
   useEffect(() => {
+    let isMounted = true;
     posService.getMenuCatalog(selectedCategory).then(data => {
-      if (data && data.length) setMeals(data);
+      if (isMounted && data?.length) setMeals(data);
     });
+    return () => {
+      isMounted = false;
+    };
   }, [selectedCategory]);
 
   const totalDue = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -103,12 +113,15 @@ export default function POSTerminal({
         total: totalDue,
         cashTendered,
         changeDue: cashTendered - totalDue,
-        cashierId: 'EMP-9402'
+        cashierId: currentUser?.empId || 'EMP-9402'
       });
 
       alert(`Sale recorded successfully! Order #${orderNumber} completed.`);
       onOrderCompleted(res);
       
+      // Refresh live menu stock remaining from database
+      await loadMenu();
+
       // Advance to next order
       setOrderNumber(prev => prev + 1);
       setCartItems([]);
@@ -130,6 +143,9 @@ export default function POSTerminal({
       <Header
         terminalName="REGISTER 04"
         terminalMode="TERMINAL MODE // CASH ONLY CHECKOUT"
+        cashier={{ name: currentUser?.name || 'Operator', role: currentUser?.role || 'Cashier', shift: '02:14:08' }}
+        showCashier={true}
+        showSwitchUser={true}
         onSwitchUser={onSwitchUser}
       />
 

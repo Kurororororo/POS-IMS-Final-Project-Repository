@@ -1,13 +1,16 @@
 import '../../styles/quickbite.css';
 
 export default function Header({
-  terminalName = 'REGISTER 04',
-  terminalMode = 'TERMINAL MODE // CASH ONLY CHECKOUT',
-  manager = { name: 'Sarah M.', role: 'Manager', shift: '05:42:19' },
-  cashier = { name: 'John D.', role: 'Cashier', shift: '02:14:08' },
+  terminalName = '',
+  terminalMode = '',
+  manager = null,
+  cashier = null,
   showCashier = true,
+  showSwitchUser = false,
   onSwitchUser = () => {}
 }) {
+  const hasUserMeta = manager || (showCashier && cashier) || showSwitchUser;
+
   return (
     <header className="qb-header">
       <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
@@ -24,34 +27,38 @@ export default function Header({
         )}
       </div>
 
-      <div className="qb-user-meta">
-        {manager && (
-          <div className="qb-user-shift">
-            <div className="qb-user-name">
-              SM · {manager.name} [{manager.role}]
+      {hasUserMeta && (
+        <div className="qb-user-meta">
+          {manager && (
+            <div className="qb-user-shift">
+              <div className="qb-user-name">
+                {manager.name} [{manager.role}]
+              </div>
+              <div className="qb-shift-timer">Shift: {manager.shift || '05:42:19'}</div>
             </div>
-            <div className="qb-shift-timer">Shift: {manager.shift}</div>
-          </div>
-        )}
+          )}
 
-        {showCashier && cashier && (
-          <div className="qb-user-shift">
-            <div className="qb-user-name">
-              JD · {cashier.name} [{cashier.role}]
+          {showCashier && cashier && (
+            <div className="qb-user-shift">
+              <div className="qb-user-name">
+                {cashier.name} [{cashier.role}]
+              </div>
+              <div className="qb-shift-timer">Shift: {cashier.shift || '02:14:08'}</div>
             </div>
-            <div className="qb-shift-timer">Shift: {cashier.shift}</div>
-          </div>
-        )}
+          )}
 
-        <button 
-          type="button"
-          className="qb-btn-switch" 
-          onClick={onSwitchUser}
-          title="Switch terminal operator or supervisor"
-        >
-          SWITCH USER
-        </button>
-      </div>
+          {showSwitchUser && (
+            <button 
+              type="button"
+              className="qb-btn-switch" 
+              onClick={onSwitchUser}
+              title="Switch terminal operator or supervisor"
+            >
+              SWITCH USER
+            </button>
+          )}
+        </div>
+      )}
     </header>
   );
 }

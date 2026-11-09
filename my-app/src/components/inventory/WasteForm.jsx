@@ -9,7 +9,7 @@ export default function WasteForm({
   const [selectedMeal, setSelectedMeal] = useState(meals[0]?.id || 'meal-a');
   const [quantity, setQuantity] = useState(2);
   const [reasonCode, setReasonCode] = useState('Dropped / Floor Contamination');
-  const [attestation, setAttestation] = useState('Verified by SM · Sarah M. [Manager]');
+  const [attestation, setAttestation] = useState('Verified by Shift Supervisor');
 
   const reasonOptions = [
     'Dropped / Floor Contamination',

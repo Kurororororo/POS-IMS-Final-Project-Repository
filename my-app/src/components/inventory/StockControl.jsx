@@ -9,7 +9,10 @@ import { inventoryService } from '../../api/inventoryService';
 import { INITIAL_SET_MEALS, INITIAL_AUDIT_LOGS } from '../../constants/mockData';
 import '../../styles/quickbite.css';
 
-export default function StockControl({ onSwitchUser = () => {} }) {
+export default function StockControl({
+  currentUser = null,
+  onSwitchUser = () => {}
+}) {
   const [items, setItems] = useState(INITIAL_SET_MEALS);
   const [summary, setSummary] = useState({
     totalSkus: 6,
@@ -58,7 +61,10 @@ export default function StockControl({ onSwitchUser = () => {} }) {
   const handleStockIn = async (formData) => {
     setIsSubmitting(true);
     try {
-      await inventoryService.recordStockIn(formData);
+      await inventoryService.recordStockIn({
+        ...formData,
+        operator: currentUser?.name || 'Operator [Supplier]'
+      });
       await loadData();
       alert(`Stock in recorded successfully!`);
     } catch (err) {
@@ -71,7 +77,10 @@ export default function StockControl({ onSwitchUser = () => {} }) {
   const handleLogWaste = async (formData) => {
     setIsSubmitting(true);
     try {
-      await inventoryService.logWaste(formData);
+      await inventoryService.logWaste({
+        ...formData,
+        operator: currentUser?.name || 'Operator [Supplier]'
+      });
       await loadData();
       alert(`Waste logged successfully!`);
     } catch (err) {
@@ -94,9 +103,11 @@ export default function StockControl({ onSwitchUser = () => {} }) {
   return (
     <div className="qb-app-container" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header
-        terminalName=""
-        terminalMode=""
+        terminalName="INVENTORY TERMINAL"
+        terminalMode="STOCK MATRIX // INTAKE & WASTE LOGGING"
+        manager={{ name: currentUser?.name || 'Operator', role: currentUser?.role || 'Supplier Staff', shift: '04:15:30' }}
         showCashier={false}
+        showSwitchUser={true}
         onSwitchUser={onSwitchUser}
       />
 

@@ -3,7 +3,7 @@ import '../../styles/quickbite.css';
 export default function ReconciliationNotice({
   batchId = "#842-20250514",
   matchedAmount = 3420.00,
-  note = "Physical cash drawer reconciled against terminal journal by Sarah M. [Manager] at 21:00. Zero discrepancy recorded."
+  note = "Physical cash drawer reconciled against terminal journal by Store Manager at 21:00. Zero discrepancy recorded."
 }) {
   return (
     <div style={{

@@ -9,6 +9,15 @@ dist-ssr/
 build/
 bin/
 obj/
+**/bin/
+**/obj/
+
+# Database files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
 
 # Environment files
 .env

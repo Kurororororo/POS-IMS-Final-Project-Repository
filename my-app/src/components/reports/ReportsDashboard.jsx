@@ -9,7 +9,10 @@ import { reportsService } from '../../api/reportsService';
 import { INITIAL_REPORTS_DATA } from '../../constants/mockData';
 import '../../styles/quickbite.css';
 
-export default function ReportsDashboard({ onSwitchUser = () => {} }) {
+export default function ReportsDashboard({
+  currentUser = null,
+  onSwitchUser = () => {}
+}) {
   const [period, setPeriod] = useState('DAILY');
   const [reportsData, setReportsData] = useState(INITIAL_REPORTS_DATA);
   const [isPrinting, setIsPrinting] = useState(false);
@@ -35,9 +38,11 @@ export default function ReportsDashboard({ onSwitchUser = () => {} }) {
   return (
     <div className="qb-app-container" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header
-        terminalName=""
-        terminalMode=""
+        terminalName="MANAGERIAL CONSOLE"
+        terminalMode="ANALYTICS // SALES PERFORMANCE"
+        manager={{ name: currentUser?.name || 'Operator', role: currentUser?.role || 'Store Manager', shift: '05:42:19' }}
         showCashier={false}
+        showSwitchUser={true}
         onSwitchUser={onSwitchUser}
       />
 

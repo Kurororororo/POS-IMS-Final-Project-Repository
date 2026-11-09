@@ -11,13 +11,15 @@ export default function SalesMixChart({
   ]
 }) {
   // Construct conic gradient for donut chart cleanly
-  const gradientStops = mixData.reduce((acc, item) => {
-    const start = acc.sum;
-    const end = start + item.percentage;
-    acc.stops.push(`${item.color} ${start}% ${end}%`);
-    acc.sum = end;
-    return acc;
-  }, { sum: 0, stops: [] }).stops.join(', ');
+  const gradientStops = mixData.length > 0
+    ? mixData.reduce((acc, item) => {
+        const start = acc.sum;
+        const end = start + item.percentage;
+        acc.stops.push(`${item.color} ${start}% ${end}%`);
+        acc.sum = end;
+        return acc;
+      }, { sum: 0, stops: [] }).stops.join(', ')
+    : '#e2e8f0 0% 100%';
 
   return (
     <div style={{

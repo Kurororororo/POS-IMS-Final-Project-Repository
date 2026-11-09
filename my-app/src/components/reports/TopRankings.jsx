@@ -50,57 +50,65 @@ export default function TopRankings({
           </tr>
         </thead>
         <tbody>
-          {rankings.map((r) => (
-            <tr key={r.rank} style={{ borderBottom: '1px solid #e2e8f0', fontSize: '12px' }}>
-              {/* Rank */}
-              <td style={{ padding: '12px 14px' }}>
-                <span style={{
-                  backgroundColor: r.rank === 1 ? '#2563eb' : '#000000',
-                  color: '#ffffff',
-                  fontSize: '10px',
-                  fontWeight: '900',
-                  padding: '3px 6px'
-                }}>
-                  #{r.rank}
-                </span>
-              </td>
-
-              {/* Meal Name & SKU */}
-              <td style={{ padding: '12px 14px' }}>
-                <div style={{ fontWeight: '800', color: '#000000' }}>{r.name}</div>
-                <div style={{ fontSize: '10px', color: '#64748b', marginTop: '2px', textTransform: 'uppercase' }}>
-                  {r.sku}
-                </div>
-              </td>
-
-              {/* Units Sold */}
-              <td style={{ padding: '12px 14px', textAlign: 'center', fontWeight: '900', fontFamily: 'var(--qb-mono)' }}>
-                {r.unitsSold}
-              </td>
-
-              {/* Unit Price */}
-              <td style={{ padding: '12px 14px', textAlign: 'right', fontFamily: 'var(--qb-mono)', color: '#64748b' }}>
-                ₱{r.unitPrice.toFixed(2)}
-              </td>
-
-              {/* Total Revenue */}
-              <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '900', fontFamily: 'var(--qb-mono)' }}>
-                ₱{r.totalRevenue.toFixed(2)}
-              </td>
-
-              {/* Revenue Share with Mini Bar */}
-              <td style={{ padding: '12px 14px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ width: '42px', fontSize: '11px', fontWeight: '800', fontFamily: 'var(--qb-mono)' }}>
-                    {r.share.toFixed(1)}%
-                  </span>
-                  <div style={{ flex: 1, backgroundColor: '#e2e8f0', height: '6px' }}>
-                    <div style={{ width: `${Math.min(100, r.share * 3)}%`, backgroundColor: '#2563eb', height: '100%' }} />
-                  </div>
-                </div>
+          {rankings.length === 0 ? (
+            <tr>
+              <td colSpan={6} style={{ padding: '24px', textAlign: 'center', color: '#64748b', fontSize: '11px', fontWeight: '700' }}>
+                NO SALES ORDERS RECORDED YET · WAITING FOR DATABASE TRANSACTIONS
               </td>
             </tr>
-          ))}
+          ) : (
+            rankings.map((r) => (
+              <tr key={r.rank} style={{ borderBottom: '1px solid #e2e8f0', fontSize: '12px' }}>
+                {/* Rank */}
+                <td style={{ padding: '12px 14px' }}>
+                  <span style={{
+                    backgroundColor: r.rank === 1 ? '#2563eb' : '#000000',
+                    color: '#ffffff',
+                    fontSize: '10px',
+                    fontWeight: '900',
+                    padding: '3px 6px'
+                  }}>
+                    #{r.rank}
+                  </span>
+                </td>
+
+                {/* Meal Name & SKU */}
+                <td style={{ padding: '12px 14px' }}>
+                  <div style={{ fontWeight: '800', color: '#000000' }}>{r.name}</div>
+                  <div style={{ fontSize: '10px', color: '#64748b', marginTop: '2px', textTransform: 'uppercase' }}>
+                    {r.sku}
+                  </div>
+                </td>
+
+                {/* Units Sold */}
+                <td style={{ padding: '12px 14px', textAlign: 'center', fontWeight: '900', fontFamily: 'var(--qb-mono)' }}>
+                  {r.unitsSold}
+                </td>
+
+                {/* Unit Price */}
+                <td style={{ padding: '12px 14px', textAlign: 'right', fontFamily: 'var(--qb-mono)', color: '#64748b' }}>
+                  ₱{Number(r.unitPrice || 0).toFixed(2)}
+                </td>
+
+                {/* Total Revenue */}
+                <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '900', fontFamily: 'var(--qb-mono)' }}>
+                  ₱{Number(r.totalRevenue || 0).toFixed(2)}
+                </td>
+
+                {/* Revenue Share with Mini Bar */}
+                <td style={{ padding: '12px 14px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ width: '42px', fontSize: '11px', fontWeight: '800', fontFamily: 'var(--qb-mono)' }}>
+                      {Number(r.share || 0).toFixed(1)}%
+                    </span>
+                    <div style={{ flex: 1, backgroundColor: '#e2e8f0', height: '6px' }}>
+                      <div style={{ width: `${Math.min(100, (r.share || 0) * 3)}%`, backgroundColor: '#2563eb', height: '100%' }} />
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            ))
+          )}
         </tbody>
       </table>
 
