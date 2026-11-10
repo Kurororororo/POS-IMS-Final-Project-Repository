@@ -438,20 +438,6 @@ An automated 18-request Postman test collection is provided in [`QuickBite_POS_I
 
 ---
 
-## 17. Project Team and Acknowledgments
-
-### Project Team
-- **Team Member 1**: [TODO: Member Name - Contributions / Lead Role]
-- **Team Member 2**: [TODO: Member Name - Frontend Development]
-- **Team Member 3**: [TODO: Member Name - Backend & Database Engineering]
-
-### Academic Acknowledgments
-- **Course / Subject**: [TODO: Subject Title / Course Code]
-- **Project Adviser**: [TODO: Adviser / Professor Name]
-- **Institution**: [TODO: University / College Name]
-
----
-
-## 18. License
+## 17. License
 
 This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
