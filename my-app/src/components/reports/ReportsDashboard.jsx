@@ -11,7 +11,10 @@ import '../../styles/quickbite.css';
 
 export default function ReportsDashboard({
   currentUser = null,
-  onSwitchUser = () => {}
+  onSwitchUser = () => {},
+  currentView = 'REPORTS',
+  onNavigate = null,
+  isManager = true
 }) {
   const [period, setPeriod] = useState('DAILY');
   const [reportsData, setReportsData] = useState(INITIAL_REPORTS_DATA);
@@ -20,7 +23,7 @@ export default function ReportsDashboard({
   useEffect(() => {
     reportsService.getPerformanceReport(period).then((data) => {
       if (data) setReportsData(data);
-    });
+    }).catch(err => console.error('Reports fetch error:', err));
   }, [period]);
 
   const handlePrintSummary = async () => {
@@ -40,10 +43,13 @@ export default function ReportsDashboard({
       <Header
         terminalName="MANAGERIAL CONSOLE"
         terminalMode="ANALYTICS // SALES PERFORMANCE"
-        manager={{ name: currentUser?.name || 'Operator', role: currentUser?.role || 'Store Manager', shift: '05:42:19' }}
+        manager={{ name: currentUser?.name || 'Manager', role: currentUser?.role || 'Manager', shift: 'Active Session' }}
         showCashier={false}
         showSwitchUser={true}
         onSwitchUser={onSwitchUser}
+        currentView={currentView}
+        onNavigate={onNavigate}
+        isManager={isManager}
       />
 
       <main style={{ padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: '20px', flex: 1 }}>

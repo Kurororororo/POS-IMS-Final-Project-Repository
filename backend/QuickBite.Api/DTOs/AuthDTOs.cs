@@ -25,7 +25,7 @@ public class RegisterRequest
     [EmailAddress]
     public string Email { get; set; } = string.Empty;
 
-    public string Role { get; set; } = "CASHIER / OP";
+    public string Role { get; set; } = "Cashier";
 
     public string TerminalLocation { get; set; } = "Store #842 - Metropolis Terminal 01 (Front Register)";
 
@@ -49,5 +49,6 @@ public class AuthResponse
     public bool Success { get; set; }
     public string Message { get; set; } = string.Empty;
     public string? Token { get; set; }
+    public string? Role { get; set; }
     public UserProfileDto? User { get; set; }
 }

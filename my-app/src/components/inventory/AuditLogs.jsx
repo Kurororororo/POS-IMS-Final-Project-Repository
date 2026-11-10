@@ -35,7 +35,14 @@ export default function AuditLogs({ logs = [] }) {
           </tr>
         </thead>
         <tbody>
-          {logs.map((log) => {
+          {logs.length === 0 ? (
+            <tr>
+              <td colSpan={6} style={{ padding: '28px', textAlign: 'center', color: '#64748b', fontSize: '11px', fontWeight: '700' }}>
+                NO AUDIT LOGS RECORDED YET · INVENTORY MOVEMENTS WILL APPEAR HERE
+              </td>
+            </tr>
+          ) : (
+            logs.map((log) => {
             const isStockIn = log.eventType === 'STOCK_IN';
             return (
               <tr key={log.id} style={{ borderBottom: '1px solid #e2e8f0', fontSize: '11.5px' }}>
@@ -69,14 +76,14 @@ export default function AuditLogs({ logs = [] }) {
                   {log.adjustment}
                 </td>
                 <td style={{ padding: '9px 14px', color: '#334155', fontWeight: '700' }}>
-                  {log.operator}
+                  {log.operatorName || log.operator || 'Manager'}
                 </td>
                 <td style={{ padding: '9px 14px', color: '#64748b' }}>
                   {log.memo}
                 </td>
               </tr>
             );
-          })}
+          }))}
         </tbody>
       </table>
     </div>

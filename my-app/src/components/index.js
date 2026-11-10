@@ -3,10 +3,10 @@
 // Common
 export { default as Header } from './common/Header';
 export { default as MetricCard } from './common/MetricCard';
+export { default as SwitchUserModal } from './common/SwitchUserModal';
 
 // Authentication
 export { default as SignInCard } from './auth/SignInCard';
-export { default as CreateAccountCard } from './auth/CreateAccountCard';
 export { default as LoginScreen } from './auth/LoginScreen';
 
 // POS Terminal

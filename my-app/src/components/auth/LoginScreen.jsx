@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import Header from '../common/Header';
 import SignInCard from './SignInCard';
-import CreateAccountCard from './CreateAccountCard';
 import { authService } from '../../api/authService';
 import '../../styles/quickbite.css';
 
 export default function LoginScreen({ onLoginSuccess = () => {} }) {
-  const [view, setView] = useState('SIGN_IN'); // 'SIGN_IN' | 'CREATE_ACCOUNT'
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [modalContent, setModalContent] = useState(null);
@@ -28,19 +26,6 @@ export default function LoginScreen({ onLoginSuccess = () => {} }) {
     }
   };
 
-  const handleCreateAccount = async (formData) => {
-    setIsLoading(true);
-    try {
-      const res = await authService.register(formData);
-      alert(res.message || 'Operator profile registered! You can now sign in.');
-      setView('SIGN_IN');
-    } catch (err) {
-      alert(`Registration failed: ${err.message}`);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const handleForgotPassword = () => {
     setModalContent({
       title: 'OPERATOR CREDENTIAL RECOVERY',
@@ -52,32 +37,8 @@ export default function LoginScreen({ onLoginSuccess = () => {} }) {
           <ul style={{ fontSize: '12px', lineHeight: 1.6, paddingLeft: '20px', color: '#1e293b' }}>
             <li>Contact your on-duty Store Manager (<strong>EMP-8011</strong>) to reset terminal access.</li>
             <li>Use the physical supervisor override key for front registers.</li>
-            <li>Demo Operator logins: <code>cashier@quickbite.internal</code>, <code>supplier@quickbite.internal</code>, <code>manager@quickbite.internal</code></li>
+            <li>Active Accounts: <code>manager@quickbite.internal</code> (Manager) &amp; <code>cashier@quickbite.internal</code> (Cashier) · Password: <code>Password123!</code></li>
           </ul>
-        </div>
-      )
-    });
-  };
-
-  const handlePermissionsPreview = () => {
-    setModalContent({
-      title: 'QUICKBITE ACCESS MATRIX',
-      content: (
-        <div style={{ fontSize: '12px', lineHeight: 1.5 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginTop: '10px' }}>
-            <div style={{ border: '1px solid #000', padding: '10px' }}>
-              <strong style={{ display: 'block', marginBottom: '6px', color: '#2563eb' }}>CASHIER / OP</strong>
-              <span>Cash checkout, order ticketing, menu catalog, cash tender calculations (POS Terminal).</span>
-            </div>
-            <div style={{ border: '1px solid #000', padding: '10px' }}>
-              <strong style={{ display: 'block', marginBottom: '6px', color: '#2563eb' }}>SUPPLIER STAFF</strong>
-              <span>Stock Matrix live monitoring, stock-in replenishments, waste recording, audit ledger export.</span>
-            </div>
-            <div style={{ border: '1px solid #000', padding: '10px' }}>
-              <strong style={{ display: 'block', marginBottom: '6px', color: '#2563eb' }}>STORE MGR</strong>
-              <span>Executive Sales Performance Reports, hourly volume curves, combo sales mix, cash reconciliation.</span>
-            </div>
-          </div>
         </div>
       )
     });
@@ -108,94 +69,12 @@ export default function LoginScreen({ onLoginSuccess = () => {} }) {
         padding: '40px 20px 20px 20px',
         boxSizing: 'border-box'
       }}>
-        {view === 'SIGN_IN' ? (
-          <SignInCard
-            onSubmit={handleSignIn}
-            onRequestAccess={() => setView('CREATE_ACCOUNT')}
-            onForgotPassword={handleForgotPassword}
-            isLoading={isLoading}
-            errorMessage={errorMessage}
-          />
-        ) : (
-          <CreateAccountCard
-            onSubmit={handleCreateAccount}
-            onSignInClick={() => setView('SIGN_IN')}
-            onPermissionsPreview={handlePermissionsPreview}
-            isLoading={isLoading}
-          />
-        )}
-
-        {/* Quick Demo Switcher helper */}
-        <div style={{
-          marginTop: '24px',
-          display: 'flex',
-          gap: '10px',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          justifyContent: 'center',
-          fontSize: '11px',
-          fontWeight: '800',
-          letterSpacing: '0.5px'
-        }}>
-          <span style={{ color: '#64748b', textTransform: 'uppercase' }}>Quick Fill Demo:</span>
-          <button
-            type="button"
-            onClick={() => handleSignIn({
-              emailOrUsername: 'cashier@quickbite.internal',
-              password: 'Password123!',
-              rememberWorkstation: true
-            })}
-            style={{
-              border: '1px solid #000000',
-              backgroundColor: '#ffffff',
-              padding: '6px 12px',
-              fontSize: '10px',
-              fontWeight: '800',
-              cursor: 'pointer',
-              textTransform: 'uppercase'
-            }}
-          >
-            Cashier (POS Terminal)
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSignIn({
-              emailOrUsername: 'supplier@quickbite.internal',
-              password: 'Password123!',
-              rememberWorkstation: true
-            })}
-            style={{
-              border: '1px solid #000000',
-              backgroundColor: '#ffffff',
-              padding: '6px 12px',
-              fontSize: '10px',
-              fontWeight: '800',
-              cursor: 'pointer',
-              textTransform: 'uppercase'
-            }}
-          >
-            Supplier Staff (Stock Matrix)
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSignIn({
-              emailOrUsername: 'manager@quickbite.internal',
-              password: 'Password123!',
-              rememberWorkstation: true
-            })}
-            style={{
-              border: '1px solid #000000',
-              backgroundColor: '#ffffff',
-              padding: '6px 12px',
-              fontSize: '10px',
-              fontWeight: '800',
-              cursor: 'pointer',
-              textTransform: 'uppercase'
-            }}
-          >
-            Store Manager (Sales Report)
-          </button>
-        </div>
+        <SignInCard
+          onSubmit={handleSignIn}
+          onForgotPassword={handleForgotPassword}
+          isLoading={isLoading}
+          errorMessage={errorMessage}
+        />
       </main>
 
       {/* Decorative Horizontal Divider Line matching the Figma mockup */}

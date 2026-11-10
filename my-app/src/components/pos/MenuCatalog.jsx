@@ -9,14 +9,20 @@ export default function MenuCatalog({
   onSearchChange = () => {},
   onAddMeal = () => {}
 }) {
-  const categories = ['SET MEALS [COMBO]', 'SIDES & FRIES', 'BEVERAGES'];
+  const categories = ['ALL ITEMS', 'SET MEALS [COMBO]', 'SIDES', 'BEVERAGES'];
 
   const filteredMeals = meals.filter((meal) => {
-    const matchesCategory = selectedCategory === 'SET MEALS [COMBO]' || meal.category === selectedCategory;
+    let matchesCategory = true;
+    if (selectedCategory === 'SET MEALS [COMBO]') {
+      matchesCategory = meal.category?.toLowerCase() === 'setmeal';
+    } else if (selectedCategory === 'SIDES') {
+      matchesCategory = meal.category?.toLowerCase() === 'side';
+    } else if (selectedCategory === 'BEVERAGES') {
+      matchesCategory = meal.category?.toLowerCase() === 'beverage';
+    }
     const matchesSearch = !searchQuery || 
-      meal.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      meal.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      meal.sku.toLowerCase().includes(searchQuery.toLowerCase());
+      (meal.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (meal.sku || '').toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 

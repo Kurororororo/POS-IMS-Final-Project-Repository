@@ -1,20 +1,24 @@
 import '../../styles/quickbite.css';
 
+const DEFAULT_HOURS = [
+  { hour: "11A", volume: 0, isPeak: false },
+  { hour: "12P", volume: 0, isPeak: false },
+  { hour: "1P", volume: 0, isPeak: false },
+  { hour: "2P", volume: 0, isPeak: false },
+  { hour: "3P", volume: 0, isPeak: false },
+  { hour: "4P", volume: 0, isPeak: false },
+  { hour: "5P", volume: 0, isPeak: false },
+  { hour: "6P", volume: 0, isPeak: false },
+  { hour: "7P", volume: 0, isPeak: false },
+  { hour: "8P", volume: 0, isPeak: false }
+];
+
 export default function HourlySalesChart({
-  hourlyData = [
-    { hour: "11A", volume: 180, isPeak: false },
-    { hour: "12P", volume: 560, isPeak: false },
-    { hour: "1P", volume: 710, isPeak: true },
-    { hour: "2P", volume: 390, isPeak: false },
-    { hour: "3P", volume: 190, isPeak: false },
-    { hour: "4P", volume: 210, isPeak: false },
-    { hour: "5P", volume: 340, isPeak: false },
-    { hour: "6P", volume: 480, isPeak: false },
-    { hour: "7P", volume: 240, isPeak: false },
-    { hour: "8P", volume: 120, isPeak: false }
-  ]
+  hourlyData = DEFAULT_HOURS
 }) {
-  const maxVolume = Math.max(...hourlyData.map(d => d.volume), 800);
+  const data = hourlyData && hourlyData.length > 0 ? hourlyData : DEFAULT_HOURS;
+  const maxVolume = Math.max(...data.map(d => d.volume || 0), 100);
+  const totalVolume = data.reduce((sum, d) => sum + (d.volume || 0), 0);
 
   return (
     <div style={{
@@ -59,8 +63,8 @@ export default function HourlySalesChart({
         borderBottom: '1.5px solid #000000',
         position: 'relative'
       }}>
-        {hourlyData.map((d, idx) => {
-          const heightPercent = (d.volume / maxVolume) * 100;
+        {data.map((d, idx) => {
+          const heightPercent = maxVolume > 0 ? (d.volume / maxVolume) * 100 : 0;
 
           return (
             <div
@@ -131,9 +135,9 @@ export default function HourlySalesChart({
         fontWeight: '800',
         fontFamily: 'var(--qb-mono)'
       }}>
-        <span>MIN: ₱120.00 (08:00 PM)</span>
-        <span>MEDIAN: ₱300.00 / HR</span>
-        <span>MAX: ₱710.00 (01:00 PM)</span>
+        <span>MIN: ₱{Math.min(...data.map(d => d.volume || 0)).toFixed(2)}</span>
+        <span>AVG: ₱{(totalVolume > 0 ? (totalVolume / data.length) : 0).toFixed(2)} / HR</span>
+        <span>MAX: ₱{Math.max(...data.map(d => d.volume || 0)).toFixed(2)}</span>
       </div>
     </div>
   );

@@ -19,10 +19,13 @@ obj/
 *.sqlite
 *.sqlite3
 
-# Environment files
+# Environment files & secrets
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+appsettings.Development.json
+appsettings.*.local.json
+secrets.json
 
 # Logs
 *.log

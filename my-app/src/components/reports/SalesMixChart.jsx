@@ -1,17 +1,11 @@
 import '../../styles/quickbite.css';
 
 export default function SalesMixChart({
-  totalUnits = 215,
-  mixData = [
-    { name: "Meal A (Classic)", percentage: 40.0, units: 86, color: "#2563eb" },
-    { name: "Meal B (Double Bacon)", percentage: 24.2, units: 52, color: "#3b82f6" },
-    { name: "Meal C (Crispy Chicken)", percentage: 20.5, units: 44, color: "#60a5fa" },
-    { name: "Meal E (Kids Tender)", percentage: 10.7, units: 23, color: "#93c5fd" },
-    { name: "Meal D (Veggie Delight)", percentage: 4.6, units: 10, color: "#bfdbfe" }
-  ]
+  totalUnits = 0,
+  mixData = []
 }) {
   // Construct conic gradient for donut chart cleanly
-  const gradientStops = mixData.length > 0
+  const gradientStops = mixData && mixData.length > 0
     ? mixData.reduce((acc, item) => {
         const start = acc.sum;
         const end = start + item.percentage;
@@ -81,18 +75,24 @@ export default function SalesMixChart({
 
       {/* Legend & Breakdown List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-        {mixData.map((item, idx) => (
-          <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ width: '10px', height: '10px', backgroundColor: item.color }} />
-              <span style={{ fontWeight: '700' }}>{item.name}</span>
-            </div>
-            <div style={{ fontFamily: 'var(--qb-mono)', fontWeight: '800' }}>
-              <span>{item.percentage.toFixed(1)}%</span>
-              <span style={{ color: '#64748b', marginLeft: '6px' }}>({item.units})</span>
-            </div>
+        {(!mixData || mixData.length === 0) ? (
+          <div style={{ textAlign: 'center', color: '#64748b', fontSize: '11px', fontWeight: '700', padding: '12px 0' }}>
+            No combo sales mix recorded yet.
           </div>
-        ))}
+        ) : (
+          mixData.map((item, idx) => (
+            <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ width: '10px', height: '10px', backgroundColor: item.color }} />
+                <span style={{ fontWeight: '700' }}>{item.name}</span>
+              </div>
+              <div style={{ fontFamily: 'var(--qb-mono)', fontWeight: '800' }}>
+                <span>{item.percentage.toFixed(1)}%</span>
+                <span style={{ color: '#64748b', marginLeft: '6px' }}>({item.units})</span>
+              </div>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );

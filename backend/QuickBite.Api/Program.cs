@@ -7,14 +7,48 @@ using QuickBite.Api.Data;
 using QuickBite.Api.Models;
 using QuickBite.Api.Services;
 
+// Load .env file into environment if present
+var candidateEnvPaths = new[]
+{
+    Path.Combine(Directory.GetCurrentDirectory(), ".env"),
+    Path.Combine(AppContext.BaseDirectory, ".env"),
+    Path.Combine(Directory.GetCurrentDirectory(), "backend", "QuickBite.Api", ".env"),
+    Path.Combine(Directory.GetParent(Directory.GetCurrentDirectory())?.FullName ?? "", ".env"),
+    Path.Combine(Directory.GetParent(Directory.GetCurrentDirectory())?.FullName ?? "", "backend", "QuickBite.Api", ".env")
+};
+foreach (var path in candidateEnvPaths)
+{
+    if (File.Exists(path))
+    {
+        foreach (var line in File.ReadAllLines(path))
+        {
+            var trimmed = line.Trim();
+            if (string.IsNullOrWhiteSpace(trimmed) || trimmed.StartsWith('#')) continue;
+            var parts = trimmed.Split('=', 2);
+            if (parts.Length == 2)
+            {
+                var key = parts[0].Trim();
+                var val = parts[1].Trim();
+                if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(key)))
+                {
+                    Environment.SetEnvironmentVariable(key, val);
+                }
+            }
+        }
+        break;
+    }
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Relational Database (SQLite by default, swap to PostgreSQL/SQL Server in appsettings.json if needed)
+// 1. Relational Database (Supabase PostgreSQL via Npgsql)
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
-                       ?? "Data Source=quickbite_identity.db";
+                       ?? builder.Configuration["DATABASE_URL"]
+                       ?? Environment.GetEnvironmentVariable("DATABASE_URL")
+                       ?? "Host=localhost;Database=quickbite_dev;Username=postgres;Password=postgres";
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite(connectionString));
+    options.UseNpgsql(connectionString));
 
 // 2. ASP.NET Core Identity Configuration
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -84,6 +118,18 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+if (args.Contains("--reset-blank-slate"))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.InventoryLogs.RemoveRange(db.InventoryLogs);
+    db.OrderItems.RemoveRange(db.OrderItems);
+    db.Orders.RemoveRange(db.Orders);
+    await db.SaveChangesAsync();
+    Console.WriteLine("BLANK_SLATE_SUCCESS");
+    return;
+}
+
 // 7. Ensure Relational Database and Seed Initial Roles & Users
 await DbSeeder.SeedAsync(app.Services);
 
@@ -107,7 +153,7 @@ app.MapGet("/api/health", () => Results.Ok(new
 {
     status = "Healthy",
     service = "QuickBite POS & IMS API",
-    identity = "ASP.NET Core Identity (Relational SQLite)",
+    identity = "ASP.NET Core Identity (Supabase PostgreSQL)",
     timestamp = DateTime.UtcNow
 }));
 

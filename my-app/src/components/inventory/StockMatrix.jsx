@@ -48,7 +48,7 @@ export default function StockMatrix({
         </thead>
         <tbody>
           {items.map((item) => {
-            const isLow = item.status === 'LOW STOCK';
+            const isLow = item.status === 'LOW WARNING' || item.status === 'LOW STOCK';
             const isCritical = item.status === 'CRITICAL LOW';
 
             return (
@@ -65,7 +65,7 @@ export default function StockMatrix({
                       padding: '2px 4px',
                       letterSpacing: '0.5px'
                     }}>
-                      {item.sku}
+                      {item.sku || `${(item.category || 'ITEM').toUpperCase()} #${item.id}`}
                     </span>
                     <strong style={{ fontSize: '12px' }}>{item.name}</strong>
                   </div>

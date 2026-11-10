@@ -1,339 +1,457 @@
-# QuickBite POS & IMS
+# QuickBite: Integrated Fast-Food Point-of-Sale & Inventory Management System
 
-> **High-Contrast Industrial Point-of-Sale (POS) & Inventory Management System (IMS)**  
-> Built with **React 19**, **Vite**, **ASP.NET Core 10 Web API**, **ASP.NET Core Identity**, and **JWT Authentication** backed by a relational database.
+> **Development of a Fast-Food Restaurant's Integrated Point-of-Sale and Inventory Management System (QuickBite)**  
+> An industrial, high-contrast, brutalist web application engineered for high-throughput single-branch quick-service operations with real-time PostgreSQL database persistence via Supabase and ASP.NET Core Web API.
 
----
-
-## 📋 Table of Contents
-
-1. [Overview](#-overview)
-2. [System Architecture](#-system-architecture)
-3. [Key Modules & Role-Based Access Control](#-key-modules--role-based-access-control)
-4. [Tech Stack](#-tech-stack)
-5. [Directory Structure](#-directory-structure)
-6. [Getting Started](#-getting-started)
-   - [Prerequisites](#prerequisites)
-   - [Backend Setup (ASP.NET Core API)](#1-backend-setup-aspnet-core-web-api)
-   - [Frontend Setup (React + Vite)](#2-frontend-setup-react--vite)
-7. [Default Operator Credentials](#-default-operator-credentials)
-8. [API Documentation & Endpoints](#-api-documentation--endpoints)
-9. [Database Schema & Connector](#-database-schema--connector)
-10. [Design System & UI Tokens](#-design-system--ui-tokens)
+[![React](https://img.shields.io/badge/Frontend-React%2019-2563eb?style=flat-square&logo=react)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Build%20Tool-Vite%208-646cff?style=flat-square&logo=vite)](https://vitejs.dev/)
+[![ASP.NET Core](https://img.shields.io/badge/Backend-ASP.NET%20Core%20Web%20API-512bd4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
+[![Entity Framework Core](https://img.shields.io/badge/ORM-EF%20Core%20%2B%20Npgsql-blueviolet?style=flat-square)](https://docs.microsoft.com/ef/core/)
+[![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL%2015-336791?style=flat-square&logo=postgresql)](https://www.postgresql.org/)
+[![Supabase](https://img.shields.io/badge/Cloud%20Host-Supabase-3ecf8e?style=flat-square&logo=supabase)](https://supabase.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-black?style=flat-square)](LICENSE)
 
 ---
 
-## 🚀 Overview
+## Table of Contents
 
-**QuickBite POS & IMS** is an enterprise-grade terminal application engineered for high-throughput fast-food and quick-service restaurant environments. It features a high-contrast industrial / brutalist design system optimized for fast touchscreen cashier interactions, supplier replenishment audits, and managerial shift reconciliation.
-
-- **Role-Based Isolation**: Every operator role has strictly scoped access—cashiers cannot alter stock ledger parities, and suppliers cannot view store revenue figures.
-- **Dynamic Relational Identity**: Backed by **ASP.NET Core Identity** and cryptographically signed **JWT tokens** with claim-based authorization.
-- **Relational User Database**: Automatically provisions relational user tables (`AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`, etc.) on initial boot with zero manual configuration.
-- **Pluggable Database Connector**: Architecture includes a dedicated Database Connector ([`databaseConnector.js`](my-app/src/api/databaseConnector.js)) designed to bind the frontend services to external relational stores (PostgreSQL / Supabase / ASP.NET Core Web API).
-
----
-
-## 🏛 System Architecture
-
-```plaintext
-┌────────────────────────────────────────────────────────────────────────┐
-│                        QUICKBITE CLIENT (REACT 19)                    │
-│                                                                        │
-│   ┌─────────────────────┐  ┌───────────────────┐  ┌────────────────┐   │
-│   │    Cashier View     │  │   Supplier View   │  │  Manager View  │   │
-│   │   [POS Terminal]    │  │   [Stock Matrix]  │  │ [Sales Report] │   │
-│   └──────────┬──────────┘  └─────────┬─────────┘  └───────┬────────┘   │
-│              │                       │                    │            │
-│              ▼                       ▼                    ▼            │
-│         [posService]        [inventoryService]    [reportsService]     │
-│              │                       │                    │            │
-│              └───────────────────────┼────────────────────┘            │
-│                                      ▼                                 │
-│                           [databaseConnector.js]                       │
-│                                      │                                 │
-│                                      ▼                                 │
-│                              [apiClient.js]                            │
-└──────────────────────────────────────┬─────────────────────────────────┘
-                                       │ HTTP / Bearer JWT (Port 5000)
-                                       ▼
-┌────────────────────────────────────────────────────────────────────────┐
-│                   ASP.NET CORE 10 WEB API BACKEND                      │
-│                                                                        │
-│  [AuthController] ──► [UserManager / SignInManager] ──► [TokenService] │
-│          │                              │                      │       │
-│          ▼                              ▼                      ▼       │
-│   /api/auth/login               ApplicationUser           Signed JWT   │
-│   /api/auth/register            (FullName, EmpId,          (HMAC-256   │
-│   /api/auth/me                  TerminalLocation)           Claims)    │
-│                                         │                              │
-│                                         ▼                              │
-│                          [ApplicationDbContext (EF Core)]              │
-│                                         │                              │
-│                                         ▼                              │
-│                     RELATIONAL DATABASE (quickbite_identity.db)        │
-│                     • AspNetUsers        • AspNetRoles                 │
-│                     • AspNetUserRoles    • AspNetUserClaims            │
-└────────────────────────────────────────────────────────────────────────┘
-```
+- [1. Title and Badges](#quickbite-integrated-fast-food-point-of-sale--inventory-management-system)
+- [2. Table of Contents](#table-of-contents)
+- [3. Project Overview](#3-project-overview)
+- [4. Features](#4-features)
+- [5. Screenshots](#5-screenshots)
+- [6. System Architecture](#6-system-architecture)
+- [7. Database Design](#7-database-design)
+- [8. API Reference](#8-api-reference)
+- [9. Project Structure](#9-project-structure)
+- [10. Prerequisites](#10-prerequisites)
+- [11. Installation and Setup](#11-installation-and-setup)
+- [12. Environment Variables](#12-environment-variables)
+- [13. Sample Accounts](#13-sample-accounts)
+- [14. How to Use](#14-how-to-use)
+- [15. Testing with Postman](#15-testing-with-postman)
+- [16. Known Limitations and Future Improvements](#16-known-limitations-and-future-improvements)
+- [17. Project Team and Acknowledgments](#17-project-team-and-acknowledgments)
+- [18. License](#18-license)
 
 ---
 
-## 🔐 Key Modules & Role-Based Access Control
+## 3. Project Overview
 
-The application strictly segregates interfaces based on verified operator role claims:
+Fast-food and quick-service restaurant counters face intense transaction bottlenecks during operating peak windows (e.g., lunch and dinner rushes). Disconnected point-of-sale terminals and manual physical stock ledgers result in inventory slippage, stockouts of critical combos, delayed drawer balancing, and phantom orders.
 
-| Operator Role | Primary Interface | Allowed Capabilities |
+**QuickBite** solves this problem by integrating counter point-of-sale checkout directly with active inventory decrementing in **one atomic database transaction**. Every completed order atomically commits the sales order, snapshots unit prices, decrements live set-meal and beverage stock, and writes a tamper-evident audit record to the inventory ledger.
+
+### Objectives
+- Deliver instantaneous, click-driven counter order entry and cash tender calculation with zero in-memory caching loss.
+- Guarantee strict inventory consistency using relational constraints in PostgreSQL on Supabase.
+- Enforce strict role-based authorization: **Cashiers** are restricted strictly to checkout; **Managers** oversee catalog creation, stock intakes, waste sign-offs, and analytics.
+- Provide a clean, zero-discrepancy managerial analytics suite computed on the fly from real completed database orders.
+
+### Target Users
+- **Cashier Operators**: Front counter staff executing high-speed, cash-only order entry, tendering change, and printing receipts.
+- **Store Managers / Supervisors**: Shift supervisors maintaining menu pricing, receiving batch deliveries, certifying waste disposal, and reconciling end-of-day drawer balances.
+
+---
+
+## 4. Features
+
+### A. Point-of-Sale (POS) Module
+- **Category Filter Tabs**: Instant filtering by `ALL ITEMS`, `SET MEALS [COMBO]`, `SIDES`, and `BEVERAGES`.
+- **Live Stock Visibility**: Real-time remaining unit badges on every meal card (`[X] LEFT` or `OUT OF STOCK`).
+- **Interactive Ticket & Keypad**: Order ticket tracking item counts, unit prices, subtotal, and tax. Built-in industrial numeric keypad for quick cash tendered entry and change calculation.
+- **Atomic Checkout**: Transactional order commitment. Rejects transactions immediately (HTTP 409) if any requested item has insufficient inventory.
+
+### B. Inventory Management Module
+- **Real-Time Stock Matrix**: Visual breakdown of Menu Items, Current Stock, Reorder Par, and status flags (`ADEQUATE`, `LOW WARNING`, `CRITICAL LOW`).
+- **Aggregated Metric Cards**: Real-time counts of Total SKUs, Adequate SKUs, Low Warnings, Critical Lows, and Aggregated Active Units.
+- **Stock-In Intake Registration**: Manager-authenticated delivery intake form logging batch tags and memos to `InventoryLogs`.
+- **Waste & Spoilage Logging**: Disposal registration requiring reason codes (e.g., `EXPIRED`, `DAMAGED`) and supervisor attestation, strictly rejecting quantities exceeding current stock.
+- **Full Audit Ledger**: Chronological audit trail recording every intake, disposal, and sale with operator attribution.
+- **Menu Catalog Management**: Manager-only screen to add new menu items (validating name and price > 0), edit pricing/reorder par, and safely soft-delete items with past order history.
+
+### C. Analytics & Reports Module
+- **Live Sales Performance Dashboard**: Dynamic calculation of Gross Total Sales, Total Orders Completed, Average Order Value (AOV), and Physical Cash Drawer Reconciled.
+- **Zero-State Resilience**: Starts clean at zeros and friendly empty states when zero sales exist—no broken charts or hardcoded mock curves.
+- **Hourly Volume Curve**: Hourly sales chart tracking peak volume hours against store operating windows (11:00 AM – 09:00 PM).
+- **Combo Sales Mix**: Dynamic donut chart showing unit volume and percentage share per combo.
+- **Top-Selling Rankings**: Tabular ranking of items ordered by volume performance and revenue contribution.
+- **Shift Drawer Reconciliation**: Live physical cash drawer match against the database terminal journal.
+
+### D. User Access & Security Module
+- **Role Isolation**: Strict binary roles: `Manager` and `Cashier` ONLY.
+- **Cryptographic JWT Tokens**: Cryptographically signed HMAC-SHA256 tokens carrying role claims and operator IDs.
+- **Strict Endpoint Guards**: Managerial routes (`/api/stock/in`, `/api/stock/waste`, `/api/inventory-logs`, `/api/reports/summary`, `POST/PUT/DELETE /api/menu-items`) return `403 Forbidden` when invoked by a Cashier.
+
+---
+
+## 5. Screenshots
+
+| Screen | File Path | Description |
 | :--- | :--- | :--- |
-| **`CASHIER / OP`** | **POS Cash Terminal** | • Fast set-meal menu catalog with live stock status<br>• Real-time order cart & quantity calculations<br>• Dine-In / Takeaway order ticketing<br>• Exact cash tender shortcuts & numeric keypad<br>• Instant change-due calculation & receipt dispatch |
-| **`SUPPLIER STAFF`** | **Set-Meal Stock Matrix** | • Real-time SKU stock level feeds (`ADEQUATE`, `LOW STOCK`, `CRITICAL LOW`)<br>• Quick Stock-In batch replenishment (`+IN`)<br>• Spoilage & waste tracking with reason codes (`-OUT`)<br>• Live cryptographically logged audit ledger export |
-| **`STORE MGR`** | **Sales Performance Dashboard** | • Shift KPIs (Total Sales, Orders Completed, Avg Order Value, Cash Collected)<br>• Hourly volume distribution bar charts & peak hour detection<br>• Conic-gradient combo sales mix breakdown<br>• Top-selling combo rankings by volume & revenue share<br>• Physical cash drawer reconciliation notice (zero-discrepancy match) |
+| **POS Terminal** | `docs/screenshots/pos.png` | Front register order entry grid, category tabs, and cash tender calculator. |
+| **Stock Control & Matrix** | `docs/screenshots/inventory.png` | Stock matrix, quick stock intake, waste logging forms, and audit trail ledger. |
+| **Sales Reports Dashboard** | `docs/screenshots/dashboard.png` | Managerial KPIs, hourly volume bar chart, sales mix donut, and top rankings. |
+
+> *Note: Place screen captures into `docs/screenshots/` matching the filenames above.*
 
 ---
 
-## 🛠 Tech Stack
+## 6. System Architecture
 
-### Frontend (`my-app`)
-- **React 19** (`react`, `react-dom`)
-- **Vite 8** (Build tool with instant Hot Module Replacement)
-- **Plain CSS Design System** ([`quickbite.css`](my-app/src/styles/quickbite.css)) using CSS Custom Properties
-- **ESLint 10** flat configuration with React Hooks & Vite refresh plugins
-- **Responsive Architecture**: Industrial high-contrast layout matching Figma design tokens
+QuickBite utilizes a 3-tier architecture:
+1. **Presentation Layer (React 19 + Vite)**: High-contrast brutalist single-page application. Manages JWT sessions, dispatches HTTP requests via `apiService`, and dynamically renders interfaces based on verified user claims.
+2. **API & Business Logic Layer (ASP.NET Core Web API)**: RESTful controllers enforcing JWT Bearer authentication and role-based policies. Performs transactional business logic and input validation.
+3. **Persistence Layer (PostgreSQL on Supabase)**: Managed relational database accessed via Entity Framework Core and Npgsql. Guarantees ACID compliance, foreign-key integrity, and concurrency tokens.
 
-### Backend (`backend/QuickBite.Api`)
-- **ASP.NET Core 10 Web API** (`net10.0`)
-- **ASP.NET Core Identity** (`Microsoft.AspNetCore.Identity.EntityFrameworkCore`)
-- **JWT Authentication** (`Microsoft.AspNetCore.Authentication.JwtBearer`)
-- **Entity Framework Core 10** (`Microsoft.EntityFrameworkCore.Sqlite`, `Microsoft.EntityFrameworkCore.Design`)
-- **Swagger / OpenAPI** (`Swashbuckle.AspNetCore`) with integrated Bearer Token authorization
-- **Relational Storage**: SQLite (`quickbite_identity.db`) by default; fully compatible with PostgreSQL / SQL Server via `appsettings.json`
+### Request & Authentication Flow Diagram
+
+```mermaid
+flowchart TD
+    subgraph Client["Presentation Layer (React SPA)"]
+        UI["QuickBite UI (POS / Inventory / Reports)"]
+        APIService["apiService.js (JWT Interceptor)"]
+    end
+
+    subgraph Server["Backend API Layer (ASP.NET Core 10)"]
+        AuthCtrl["AuthController (JWT Issuance)"]
+        Middleware["JWT Authentication & Role Middleware"]
+        MenuCtrl["MenuItemsController [Manager, Cashier]"]
+        StockCtrl["StockController [Manager, Cashier]"]
+        OrdersCtrl["OrdersController [Cashier, Manager]"]
+        ReportsCtrl["ReportsController [Manager]"]
+    end
+
+    subgraph Database["Data Layer (PostgreSQL on Supabase)"]
+        DB[(Supabase PostgreSQL)]
+        Tables["MenuItems · Stock · InventoryLogs · Orders · OrderItems · AspNetUsers"]
+    end
+
+    UI -->|"1. User Credentials"| APIService
+    APIService -->|"2. POST /api/auth/login"| AuthCtrl
+    AuthCtrl -->|"3. Issue JWT with Role"| APIService
+    APIService -->|"4. Authenticated Request + Bearer Token"| Middleware
+    Middleware -->|"5a. Role == Cashier"| OrdersCtrl
+    Middleware -->|"5b. Role == Manager"| StockCtrl
+    Middleware -->|"5c. Role == Manager"| ReportsCtrl
+    Middleware -->|"5d. Role != Manager (403 Forbidden)"| UI
+    OrdersCtrl -->|"6. Atomic Transaction (Save Order + Decrement Stock + Log)"| DB
+    StockCtrl -->|"7. Stock In / Waste / Update Par"| DB
+    ReportsCtrl -->|"8. Calculate Metrics from DB Records"| DB
+    DB --> Tables
+```
 
 ---
 
-## 📁 Directory Structure
+## 7. Database Design
 
-```plaintext
+The PostgreSQL database is organized into normalized relational tables managed via Entity Framework Core:
+
+```mermaid
+erDiagram
+    AspNetUsers ||--o{ Orders : "finalized by"
+    AspNetUsers ||--o{ InventoryLogs : "recorded by"
+    MenuItems ||--|| Stock : "tracks 1:1"
+    MenuItems ||--o{ OrderItems : "referenced in"
+    MenuItems ||--o{ InventoryLogs : "audited by"
+    Orders ||--|{ OrderItems : "contains"
+
+    AspNetUsers {
+        string Id PK
+        string UserName
+        string Email
+        string FullName
+        string EmployeeCode
+        string TerminalLocation
+    }
+
+    MenuItems {
+        int Id PK
+        string Name
+        string Category
+        decimal Price
+        boolean IsActive
+    }
+
+    Stock {
+        int MenuItemId PK
+        int CurrentStock
+        int ReorderPar
+    }
+
+    InventoryLogs {
+        int Id PK
+        int MenuItemId FK
+        string EventType
+        int Quantity
+        string BatchTag
+        string ReasonCode
+        string Notes
+        string Attestation
+        string UserId FK
+        datetime CreatedAt
+    }
+
+    Orders {
+        int Id PK
+        string OrderType
+        decimal Subtotal
+        decimal Tax
+        decimal Total
+        decimal CashTendered
+        decimal ChangeDue
+        string CashierId FK
+        datetime CreatedAt
+    }
+
+    OrderItems {
+        int Id PK
+        int OrderId FK
+        int MenuItemId FK
+        int Quantity
+        decimal UnitPrice
+    }
+```
+
+### Table Descriptions
+- **`MenuItems`**: Master catalog of menu offerings (`SetMeal`, `Side`, `Beverage`), unit price in PHP, and active soft-delete status.
+- **`Stock`**: 1:1 inventory record for each menu item, holding `CurrentStock` and `ReorderPar`.
+- **`InventoryLogs`**: Append-only transactional ledger tracking all stock mutations (`STOCK_IN`, `WASTE`, `SALE`) with operator attribution and disposal attestations.
+- **`Orders`**: Checkout order headers storing order type (`DineIn`/`Takeaway`), cash tendered, total, and change due.
+- **`OrderItems`**: Individual order line items with immutable `UnitPrice` snapshots captured at the exact moment of purchase.
+- **`AspNetUsers` / `AspNetRoles`**: ASP.NET Core Identity relational store managing credentials, password hashes, and user roles (`Manager`, `Cashier`).
+
+---
+
+## 8. API Reference
+
+All API routes require cryptographic JWT Bearer authentication unless designated as **Public**.
+
+| Method | Endpoint | Authorized Roles | Purpose | Expected Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/login` | Public | Authenticates credentials and returns a signed JWT with user role | `200`, `400`, `401` |
+| `GET` | `/api/menu-items` | `Manager`, `Cashier` | Fetches active menu catalog (supports `?category=` and `?includeInactive=`) | `200`, `401` |
+| `POST` | `/api/menu-items` | `Manager` | Creates a new menu item and initializes its starting stock and reorder par | `201`, `400`, `401`, `403` |
+| `PUT` | `/api/menu-items/{id}` | `Manager` | Updates menu item name, price, reorder par, or active visibility | `200`, `400`, `401`, `403`, `404` |
+| `DELETE` | `/api/menu-items/{id}` | `Manager` | Soft-deletes a menu item (`IsActive = false`) preserving past order history | `200`, `401`, `403`, `404` |
+| `GET` | `/api/stock` | `Manager`, `Cashier` | Returns stock matrix and aggregated summary cards (Adequate, Low, Critical) | `200`, `401` |
+| `POST` | `/api/stock/in` | `Manager` | Increases stock quantity and records a `STOCK_IN` row in `InventoryLogs` | `200`, `400`, `401`, `403`, `404` |
+| `POST` | `/api/stock/waste` | `Manager` | Decreases stock, validates quantity <= stock, requires reason and attestation | `200`, `400`, `401`, `403`, `404`, `409` |
+| `GET` | `/api/inventory-logs` | `Manager` | Fetches recent chronological inventory movements with operator attribution | `200`, `401`, `403` |
+| `POST` | `/api/orders` | `Cashier`, `Manager` | **Atomic transaction**: checks stock, decrements stock, saves order, and logs SALE rows | `200`, `400`, `401`, `409` |
+| `GET` | `/api/reports/summary` | `Manager` | Computes live sales totals, orders, AOV, hourly volume, sales mix, and rankings | `200`, `401`, `403` |
+
+---
+
+## 9. Project Structure
+
+```text
 POS-IMS Final Project/
-├── README.md                              # Master project documentation
-├── .gitignore                             # Git ignore rules (.NET binaries, node_modules, .db)
 ├── backend/
-│   └── QuickBite.Api/                     # ASP.NET Core 10 Web API
-│       ├── Controllers/
-│       │   └── AuthController.cs          # Login, Register, Me, Roles endpoints
-│       ├── Data/
-│       │   ├── ApplicationDbContext.cs    # EF Core Identity DbContext
-│       │   └── DbSeeder.cs                # Automatic table creation & default operator seeding
-│       ├── DTOs/
-│       │   └── AuthDTOs.cs                # LoginRequest, RegisterRequest, AuthResponse
-│       ├── Models/
-│       │   ├── ApplicationUser.cs         # IdentityUser with FullName, EmpId, TerminalLocation
-│       │   └── UserRoles.cs               # Role constants & normalizers
-│       ├── Services/
-│       │   ├── ITokenService.cs
-│       │   └── TokenService.cs            # Cryptographic HMAC-SHA256 JWT generator
-│       ├── Properties/
-│       │   └── launchSettings.json        # Port 5000 HTTP configuration
-│       ├── appsettings.json               # Database connection string & JWT key settings
-│       ├── Program.cs                     # API startup, middleware, Swagger & status dashboard
-│       └── QuickBite.Api.csproj
-└── my-app/                                # React 19 Frontend
-    ├── Frontend_Images/                   # Reference Figma mockups
-    ├── System_Architecture/               # System architecture diagrams
-    ├── src/
-    │   ├── api/
-    │   │   ├── apiClient.js               # Fetch abstraction with Bearer token header injection
-    │   │   ├── authService.js             # Client authentication service calling /api/auth
-    │   │   ├── databaseConnector.js       # Pluggable database connector interface
-    │   │   ├── inventoryService.js        # Stock matrix, stock-in & waste tracking
-    │   │   ├── posService.js              # POS menu catalog & cash sales recording
-    │   │   └── reportsService.js          # Shift performance KPI aggregation
-    │   ├── components/
-    │   │   ├── auth/
-    │   │   │   ├── CreateAccountCard.jsx  # Operator registration form
-    │   │   │   ├── LoginScreen.jsx        # Login entry point with role demo quick-fills
-    │   │   │   └── SignInCard.jsx         # Sign-in form matching Figma UI
-    │   │   ├── common/
-    │   │   │   ├── Header.jsx             # Top terminal header bar with live shift timer
-    │   │   │   └── MetricCard.jsx         # Industrial KPI card component
-    │   │   ├── inventory/
-    │   │   │   ├── AuditLogs.jsx          # Live audit stream table
-    │   │   │   ├── StockControl.jsx       # Supplier Staff master view
-    │   │   │   ├── StockInForm.jsx        # +IN batch replenishment form
-    │   │   │   ├── StockMatrix.jsx        # Live SKU status matrix
-    │   │   │   └── WasteForm.jsx          # -OUT waste registration form
-    │   │   ├── pos/
-    │   │   │   ├── CashTender.jsx         # Tender shortcuts, change due & print action
-    │   │   │   ├── Keypad.jsx             # 12-key numeric keypad
-    │   │   │   ├── MealCard.jsx           # Set meal card with live remaining stock badge
-    │   │   │   ├── MenuCatalog.jsx        # Combo catalog with category & search filter
-    │   │   │   ├── OrderTicket.jsx        # Active order list with Dine In / Takeaway toggle
-    │   │   │   └── POSTerminal.jsx        # Cashier master view
-    │   │   ├── reports/
-    │   │   │   ├── HourlySalesChart.jsx   # Hourly volume distribution bar chart
-    │   │   │   ├── ReconciliationNotice.jsx # Shift drawer cash match notice
-    │   │   │   ├── ReportsDashboard.jsx   # Store Manager master view
-    │   │   │   ├── SalesMixChart.jsx      # Conic-gradient combo sales share donut
-    │   │   │   └── TopRankings.jsx        # Top-selling rankings table with volume bar
-    │   │   └── index.js                   # Barrel exports
-    │   ├── constants/
-    │   │   └── mockData.js                # Baseline set-meal definitions & seed constants
-    │   ├── styles/
-    │   │   └── quickbite.css              # QuickBite brutalist high-contrast stylesheet
-    │   ├── App.jsx                        # Strict role-based view routing
-    │   ├── index.css                      # Global layout & box-sizing reset
-    │   └── main.jsx                       # React entry point
-    ├── package.json
-    └── vite.config.js
+│   └── QuickBite.Api/                 # ASP.NET Core 10 Web API Project
+│       ├── Controllers/               # REST API Controllers (Auth, MenuItems, Stock, Orders, Reports)
+│       ├── Data/                      # ApplicationDbContext & DbSeeder
+│       ├── DTOs/                      # Request and Response Data Transfer Objects
+│       ├── Migrations/                # Entity Framework Core PostgreSQL Migrations
+│       ├── Models/                    # Relational Data Models (MenuItem, Stock, Order, InventoryLog)
+│       ├── Properties/                # launchSettings.json (Port 5000)
+│       ├── Services/                  # TokenService (HMAC-SHA256 JWT Generation)
+│       ├── appsettings.json           # Application Configuration
+│       ├── appsettings.Example.json   # Template Configuration (Placeholder values)
+│       └── Program.cs                 # API Entrypoint, Middleware, and Dependency Injection
+├── my-app/                            # React 19 Client SPA (Vite)
+│   ├── src/
+│   │   ├── api/                       # apiService.js, authService, posService, inventoryService
+│   │   ├── components/                # React UI Components
+│   │   │   ├── auth/                  # LoginScreen, SignInCard
+│   │   │   ├── common/                # Header, MetricCard, SwitchUserModal
+│   │   │   ├── inventory/             # StockControl, StockMatrix, StockInForm, WasteForm, MenuManagement
+│   │   │   ├── pos/                   # POSTerminal, MenuCatalog, MealCard, OrderTicket, CashTender
+│   │   │   └── reports/               # ReportsDashboard, HourlySalesChart, SalesMixChart, TopRankings
+│   │   ├── constants/                 # UI Fallback Tokens
+│   │   ├── styles/                    # quickbite.css (Industrial Brutalist Style System)
+│   │   ├── App.jsx                    # Root App & Role-Based View Router
+│   │   └── main.jsx                   # Vite React Mount Point
+│   ├── .env.example                   # Template Frontend Environment Variables
+│   └── package.json                   # Frontend Dependencies & Scripts
+├── docs/                              # Project Documentation
+│   └── screenshots/                   # Application Screenshots (.gitkeep)
+├── QuickBite_POS_IMS.postman_collection.json  # 18-Test Automated Postman Test Suite
+├── .gitignore                         # Git Ignore Rules (.env, bin, obj, node_modules)
+├── .env.example                       # Root Template Environment Variables
+├── LICENSE                            # MIT Open-Source License
+└── README.md                          # Project Documentation
 ```
 
 ---
 
-## 🏁 Getting Started
+## 10. Prerequisites
 
-### Prerequisites
-- **.NET 10 SDK** (verified with .NET 10.0.303 or higher)
-- **Node.js** (v18.0.0 or higher) & **npm**
-
----
-
-### 1. Backend Setup (ASP.NET Core Web API)
-
-1. Open a terminal in the project root:
-   ```bash
-   cd "backend/QuickBite.Api"
-   ```
-
-2. Restore and build dependencies:
-   ```bash
-   dotnet build
-   ```
-
-3. Run the API server:
-   ```bash
-   dotnet run --urls "http://localhost:5000"
-   ```
-
-4. Once started, open **`http://localhost:5000`** in your browser:
-   - **`http://localhost:5000/`**: Web API Status Dashboard with in-browser JWT tester.
-   - **`http://localhost:5000/swagger`**: Interactive Swagger UI to inspect and test all endpoints.
-   - **`http://localhost:5000/api/health`**: JSON health check endpoint.
-
-*The relational database `quickbite_identity.db` is created automatically on first run, complete with default operator accounts.*
+Before installing, ensure the following software is installed on your workstation:
+- **Node.js**: `v18.0.0` or higher (Node `v20+` recommended) — [Download Node.js](https://nodejs.org/)
+- **.NET SDK**: `.NET 10.0` (or `.NET 8.0+`) — [Download .NET SDK](https://dotnet.microsoft.com/download)
+- **Git**: `v2.30+` — [Download Git](https://git-scm.com/)
+- **Supabase Account**: A free cloud PostgreSQL database project — [Supabase Sign Up](https://supabase.com/)
 
 ---
 
-### 2. Frontend Setup (React + Vite)
+## 11. Installation and Setup
 
-1. Open a separate terminal in the project root:
-   ```bash
-   cd my-app
-   ```
+Follow these numbered steps to run the complete stack locally:
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+### Step 1: Clone the Repository
+```bash
+git clone https://github.com/Kurororororo/POS-IMS-Final-Project-Repository.git
+cd "POS-IMS-Final-Project-Repository"
+```
 
-3. Start the Vite development server:
-   ```bash
-   npm run dev
-   ```
+### Step 2: Configure Environment Variables
+Copy the `.env.example` file to create your local `.env`:
+```bash
+# Windows PowerShell
+Copy-Item .env.example .env
+Copy-Item my-app/.env.example my-app/.env
 
-4. Open **`http://localhost:5173`** in your browser.
+# Linux / macOS
+cp .env.example .env
+cp my-app/.env.example my-app/.env
+```
+
+Open `.env` in any text editor and fill in your Supabase connection parameters:
+```ini
+DATABASE_URL=postgresql://postgres:<YOUR_PASSWORD>@db.<YOUR_PROJECT_REF>.supabase.co:5432/postgres
+ConnectionStrings__DefaultConnection=Host=db.<YOUR_PROJECT_REF>.supabase.co;Port=5432;Database=postgres;Username=postgres;Password=<YOUR_PASSWORD>;SSL Mode=Require;Trust Server Certificate=true;
+Jwt__Key=QuickBiteSuperSecretSecurityKey2026_HighContrastIndustrialPosIms!
+Jwt__Issuer=QuickBiteAuth
+Jwt__Audience=QuickBiteClient
+VITE_API_URL=http://localhost:5000/api
+```
+
+### Step 3: Run Database Migrations
+Apply the EF Core migrations to create all PostgreSQL tables in Supabase:
+```bash
+dotnet ef database update --project "backend/QuickBite.Api"
+```
+
+### Step 4: Run the ASP.NET Core Backend API
+Start the backend server on `http://localhost:5000`:
+```bash
+dotnet run --project "backend/QuickBite.Api"
+```
+*(On initial startup, `DbSeeder` automatically populates the test Manager, Cashier, and base menu items).*
+
+### Step 5: Install & Run the React Frontend
+In a separate terminal window, start the frontend development server:
+```bash
+cd my-app
+npm install
+npm run dev
+```
+Open your browser and navigate to `http://localhost:5173`.
 
 ---
 
-## 👤 Default Operator Credentials
+## 12. Environment Variables
 
-The database automatically seeds the following operational accounts for testing:
-
-| Role | Username / Email | Password | Assigned Workstation |
+| Variable | Target | Purpose | Where to Find in Supabase |
 | :--- | :--- | :--- | :--- |
-| **Cashier** | `cashier@quickbite.internal` | `Password123!` | Front Register 01 (POS Terminal) |
-| **Supplier Staff** | `supplier@quickbite.internal` | `Password123!` | Inventory & Bay (Stock Matrix) |
-| **Store Manager** | `manager@quickbite.internal` | `Password123!` | Managerial Station (Sales Reports) |
+| `DATABASE_URL` | Backend | PostgreSQL connection URI | Supabase -> Project Settings -> Database -> Connection string (URI) |
+| `ConnectionStrings__DefaultConnection` | Backend | ADO.NET connection string for Npgsql | Supabase -> Project Settings -> Database -> Connection string (ADO.NET) |
+| `Jwt__Key` | Backend | Cryptographic HMAC-SHA256 signing key (min 32 chars) | Custom secure secret string |
+| `Jwt__Issuer` | Backend | Identity token issuer identifier | Standard string (e.g. `QuickBiteAuth`) |
+| `Jwt__Audience` | Backend | Identity token recipient audience | Standard string (e.g. `QuickBiteClient`) |
+| `VITE_API_URL` | Frontend | Base address of ASP.NET Core API | Backend listening address (`http://localhost:5000/api`) |
 
-*You can also click the **"Quick Fill Demo"** buttons directly on the Login screen to auto-fill credentials for any role.*
+> **Security Warning**: Real passwords, connection strings, and secret keys must **never** be committed to GitHub. Keep them strictly in local `.env` files protected by `.gitignore`.
 
 ---
 
-## 📡 API Documentation & Endpoints
+## 13. Sample Accounts
 
-| Method | Endpoint | Authorization | Description |
+The database seeder automatically initializes the following accounts upon first launch:
+
+| Role | Username / Email | Password | Permissions & Scope |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/login` | Public | Authenticates operator by email or employee ID, validates password, and returns signed JWT |
-| `POST` | `/api/auth/register` | Public | Registers a new operator profile with hashed password into `AspNetUsers` |
-| `GET` | `/api/auth/me` | `Bearer JWT` | Validates JWT token and returns authenticated operator profile from claims |
-| `GET` | `/api/auth/roles` | Public | Returns available system roles (`CASHIER / OP`, `SUPPLIER STAFF`, `STORE MGR`) |
-| `GET` | `/api/health` | Public | Returns server health and relational database status |
-| `GET` | `/swagger` | Public | Interactive Swagger API Explorer |
+| **Manager** | `manager@quickbite.internal` | `Password123!` | Full privileges: Menu Item CRUD, Stock In, Waste, Audit Logs, Sales Reports, and POS |
+| **Cashier** | `cashier@quickbite.internal` | `Password123!` | POS Terminal only: Menu browsing, cart entry, and order completion |
 
-### Sample Login Request
-```http
-POST /api/auth/login HTTP/1.1
-Host: localhost:5000
-Content-Type: application/json
-
-{
-  "usernameOrEmail": "cashier@quickbite.internal",
-  "password": "Password123!",
-  "rememberWorkstation": true
-}
-```
-
-### Sample Login Response
-```json
-{
-  "success": true,
-  "message": "Authentication successful",
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "user": {
-    "id": "e3e4028a-d930-4cba-aa7b-ba0462cab5d1",
-    "name": "Cashier Operator",
-    "role": "CASHIER / OP",
-    "email": "cashier@quickbite.internal",
-    "empId": "EMP-9402",
-    "terminalLocation": "Store #842 - Metropolis Terminal 01 (Front Register)"
-  }
-}
-```
+> *Disclaimer: These sample credentials are for academic demonstration and local testing only. In any production or publicly accessible deployment, they must be changed or removed immediately.*
 
 ---
 
-## 🗄 Database Schema & Connector
+## 14. How to Use
 
-### Relational Identity Tables
-- **`AspNetUsers`**: Operator ID (`Guid`), Email, NormalizedEmail, PasswordHash, FullName, EmployeeId (Unique), TerminalLocation, CreatedAt.
-- **`AspNetRoles`**: Role ID (`Guid`), Name (`CASHIER / OP`, `SUPPLIER STAFF`, `STORE MGR`).
-- **`AspNetUserRoles`**: Normalized foreign keys linking operators to assigned roles.
+### Walkthrough for Cashier
+1. Navigate to `http://localhost:5173`.
+2. Sign in using `cashier@quickbite.internal` / `Password123!`.
+3. The interface opens directly to the **POS Terminal** with an empty order ticket.
+4. Filter by category (`ALL ITEMS`, `SET MEALS [COMBO]`, `SIDES`, `BEVERAGES`).
+5. Click an item to add it to the ticket. Use the `+` / `-` buttons to adjust quantity.
+6. Enter the amount received into the **CASH TENDERED** field (or use the on-screen keypad).
+7. Click **ACCEPT ORDER [CASH TENDER]**. The system atomically commits the order, decrements stock in Supabase, displays the change due, and resets the ticket.
 
-### Frontend Database Connector ([`databaseConnector.js`](my-app/src/api/databaseConnector.js))
-Provides a contract ready to bind with PostgreSQL, Supabase, or REST endpoints:
-```javascript
-import { dbConnector, DB_TABLES } from './api/databaseConnector';
-
-// Query records
-const items = await dbConnector.select(DB_TABLES.INVENTORY_STOCK);
-
-// Record transactions
-await dbConnector.insert(DB_TABLES.SALES_ORDERS, newOrder);
-
-// Update stock
-await dbConnector.update(DB_TABLES.INVENTORY_STOCK, itemId, { currentStock: 25 });
-```
+### Walkthrough for Manager
+1. Sign in using `manager@quickbite.internal` / `Password123!`.
+2. The interface opens to the **Inventory & Menu Console** with navigation buttons in the top header (`[ POS TERMINAL ]`, `[ INVENTORY & MENU ]`, `[ REPORTS ]`).
+3. **Menu Item Management**: Click **+ MENU ITEMS (ADD/EDIT/DELETE)**. Add a new combo by filling in Name, Category, Price, Stock, and Par, then click **+ SAVE MENU ITEM TO DATABASE**.
+4. **Stock Intake**: Switch to **STOCK MATRIX & LOGS**. In the **QUICK STOCK IN INTAKE** form, select an item, input the quantity received and batch tag, and click **RECORD STOCK IN**. Stock counts and audit logs update immediately.
+5. **Log Waste**: In the **WASTE & SPOILAGE REGISTRATION** form, select an item, enter quantity, reason code, and attestation. Click **LOG SPOILAGE ENTRY** to log the certified disposal.
+6. **Reports & Analytics**: Click **REPORTS** in the header. View live gross sales, total orders, average order value, hourly sales curves, combo sales mix, and physical cash drawer reconciliation.
 
 ---
 
-## 🎨 Design System & UI Tokens
+## 15. Testing with Postman
 
-The user interface follows an industrial, high-contrast, brutalist aesthetic:
-- **Primary Colors**: Black (`#000000`), Clean White (`#ffffff`), Signal Blue (`#2563eb`).
-- **Status Accents**: Success Green (`#16a34a`), Warning Amber (`#d97706`), Critical Red (`#dc2626`).
-- **Borders & Elevation**: Bold `1.5px solid #000000` boundaries with zero blur shadows.
-- **Typography**: `Inter` for crisp readability; `JetBrains Mono` / monospace for financial totals, batch IDs, and shift timestamps.
+An automated 18-request Postman test collection is provided in [`QuickBite_POS_IMS.postman_collection.json`](QuickBite_POS_IMS.postman_collection.json).
+
+### How to Run:
+1. Open **Postman**.
+2. Click **Import** and select `QuickBite_POS_IMS.postman_collection.json`.
+3. Verify the collection variable `baseUrl` is set to `http://localhost:5000/api`.
+4. Run the collection using the **Postman Collection Runner**:
+   - `01. Auth - Login as Manager`: Authenticates and stores `token`.
+   - `02. Auth - Login as Cashier`: Authenticates and stores `cashierToken`.
+   - `03 - 06. Menu Items CRUD`: Verifies GET, POST (201), PUT (200), and soft DELETE (200).
+   - `07 - 10. Stock & Audit Logs`: Verifies live matrix retrieval, stock intake, waste, and audit logs.
+   - `11 - 12. Orders & Reports`: Verifies atomic order checkout and managerial summary metrics.
+   - `13 - 17. Negative Test Cases`:
+     - Cashier calling Manager endpoint $\rightarrow$ **403 Forbidden**
+     - Request without JWT token $\rightarrow$ **401 Unauthorized**
+     - Creating item with price $\le 0$ $\rightarrow$ **400 Bad Request**
+     - Waste exceeding available stock $\rightarrow$ **409 Conflict**
+     - Order exceeding available stock $\rightarrow$ **409 Conflict**
 
 ---
 
-## 📄 License
+## 16. Known Limitations and Future Improvements
 
-© QuickBite OS. All rights reserved.
+### Known Limitations
+- **Single Branch Scope**: Built for single-store quick-service operations. Does not support multi-store inventory transfers or branch routing.
+- **Cash-Only Checkout**: Designed strictly for physical cash drawer reconciliation; credit cards, NFC, and QR payments (e.g., GCash/Maya) are not integrated.
+- **Finished-Item Inventory Only**: Tracks inventory at the meal and combo level rather than raw raw ingredients (e.g., patties, buns, syrup bags).
+
+### Future Improvements
+- **Recipe BOM (Bill of Materials)**: Expand inventory models to deduct sub-ingredients (e.g., 1 burger meal $\rightarrow$ 1 bun, 1 patty, 1 cheese slice).
+- **Kitchen Display System (KDS)**: Dedicated real-time WebSocket bump-bar interface for kitchen cook lines.
+- **Digital Cashless Payments**: Integration with digital wallet QR and card terminal payment webhooks.
+- **Multi-Branch Tenant Partitioning**: Tenant-level isolation for multi-location restaurant franchises.
+
+---
+
+## 17. Project Team and Acknowledgments
+
+### Project Team
+- **Team Member 1**: [TODO: Member Name - Contributions / Lead Role]
+- **Team Member 2**: [TODO: Member Name - Frontend Development]
+- **Team Member 3**: [TODO: Member Name - Backend & Database Engineering]
+
+### Academic Acknowledgments
+- **Course / Subject**: [TODO: Subject Title / Course Code]
+- **Project Adviser**: [TODO: Adviser / Professor Name]
+- **Institution**: [TODO: University / College Name]
+
+---
+
+## 18. License
+
+This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.

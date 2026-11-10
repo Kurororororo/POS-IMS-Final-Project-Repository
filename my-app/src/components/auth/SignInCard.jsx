@@ -52,13 +52,12 @@ function SignInArrowIcon() {
 
 export default function SignInCard({
   onSubmit = () => {},
-  onRequestAccess = () => {},
   onForgotPassword = () => {},
   isLoading = false,
   errorMessage = ''
 }) {
-  const [emailOrUsername, setEmailOrUsername] = useState('cashier@quickbite.internal');
-  const [password, setPassword] = useState('Password123!');
+  const [emailOrUsername, setEmailOrUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberWorkstation, setRememberWorkstation] = useState(true);
 
@@ -314,40 +313,6 @@ export default function SignInCard({
           <span>{isLoading ? 'VERIFYING CREDENTIALS...' : 'SIGN IN TO DASHBOARD'}</span>
         </button>
       </form>
-
-      {/* Solid Black Divider Line */}
-      <div style={{
-        borderTop: '1px solid #000000',
-        margin: '28px 0 24px 0'
-      }} />
-
-      {/* Footer Request Access Link */}
-      <div style={{
-        fontSize: '12px',
-        color: '#475569',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between'
-      }}>
-        <span>Don't have terminal operator credentials?</span>
-        <button
-          type="button"
-          onClick={onRequestAccess}
-          style={{
-            background: 'none',
-            border: 'none',
-            color: '#2563eb',
-            fontSize: '12px',
-            fontWeight: '800',
-            cursor: 'pointer',
-            textTransform: 'uppercase',
-            letterSpacing: '0.4px',
-            padding: 0
-          }}
-        >
-          REQUEST ACCESS
-        </button>
-      </div>
     </div>
   );
 }

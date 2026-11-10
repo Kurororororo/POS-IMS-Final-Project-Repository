@@ -1,6 +1,20 @@
-@QuickBite.Api_HostAddress = http://localhost:5068
+@QuickBite.Api_HostAddress = http://localhost:5000
 
-GET {{QuickBite.Api_HostAddress}}/weatherforecast/
+GET {{QuickBite.Api_HostAddress}}/api/health
 Accept: application/json
 
 ###
+
+POST {{QuickBite.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "usernameOrEmail": "cashier@quickbite.internal",
+  "password": "Password123!",
+  "rememberWorkstation": true
+}
+
+###
+
+GET {{QuickBite.Api_HostAddress}}/api/orders
+Accept: application/json

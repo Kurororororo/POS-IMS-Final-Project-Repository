@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   LoginScreen,
   POSTerminal,
@@ -11,22 +11,30 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [currentView, setCurrentView] = useState('LOGIN'); // 'LOGIN' | 'POS' | 'INVENTORY' | 'REPORTS'
 
+  const isManager = (currentUser?.role || '').toLowerCase().includes('manage') || (currentUser?.role || '').toLowerCase().includes('mgr');
+
+  useEffect(() => {
+    const handleAuthExpired = () => {
+      setCurrentUser(null);
+      setCurrentView('LOGIN');
+    };
+    window.addEventListener('qb-auth-logout', handleAuthExpired);
+    return () => {
+      window.removeEventListener('qb-auth-logout', handleAuthExpired);
+    };
+  }, []);
+
   const handleLoginSuccess = (user) => {
     setCurrentUser(user);
     const roleLower = (user.role || '').toLowerCase();
 
-    // Strict role-based isolation:
-    // Cashier -> only POS Terminal
-    // Supplier Staff -> only Stock Matrix
-    // Store Manager -> only Sales Performance Report
+    // Roles: Manager and Cashier ONLY
+    // Cashier: POS only
+    // Manager: Starts in Inventory & Menu management (with full access to POS & Reports)
     if (roleLower.includes('cashier') || roleLower.includes('op')) {
       setCurrentView('POS');
-    } else if (roleLower.includes('suppl') || roleLower.includes('stock') || roleLower.includes('inv')) {
-      setCurrentView('INVENTORY');
-    } else if (roleLower.includes('mgr') || roleLower.includes('manage')) {
-      setCurrentView('REPORTS');
     } else {
-      setCurrentView('POS');
+      setCurrentView('INVENTORY');
     }
   };
 
@@ -36,9 +44,16 @@ export default function App() {
     setCurrentView('LOGIN');
   };
 
+  const handleNavigate = (view) => {
+    if (!isManager && view !== 'POS') {
+      alert('Access Denied: Cashier accounts are restricted to POS Terminal only.');
+      return;
+    }
+    setCurrentView(view);
+  };
+
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#ffffff' }}>
-      {/* Dedicated View Rendered Strictly by Operator Role - No cross-module buttons */}
       {currentView === 'LOGIN' && (
         <LoginScreen onLoginSuccess={handleLoginSuccess} />
       )}
@@ -47,21 +62,29 @@ export default function App() {
         <POSTerminal
           currentUser={currentUser}
           onSwitchUser={handleSwitchUser}
-          onOrderCompleted={() => {}}
+          currentView={currentView}
+          onNavigate={handleNavigate}
+          isManager={isManager}
         />
       )}
 
-      {currentView === 'INVENTORY' && (
+      {currentView === 'INVENTORY' && isManager && (
         <StockControl
           currentUser={currentUser}
           onSwitchUser={handleSwitchUser}
+          currentView={currentView}
+          onNavigate={handleNavigate}
+          isManager={isManager}
         />
       )}
 
-      {currentView === 'REPORTS' && (
+      {currentView === 'REPORTS' && isManager && (
         <ReportsDashboard
           currentUser={currentUser}
           onSwitchUser={handleSwitchUser}
+          currentView={currentView}
+          onNavigate={handleNavigate}
+          isManager={isManager}
         />
       )}
     </div>

@@ -2,18 +2,18 @@ namespace QuickBite.Api.Models;
 
 public static class UserRoles
 {
-    public const string Cashier = "CASHIER / OP";
-    public const string SupplierStaff = "SUPPLIER STAFF";
-    public const string StoreManager = "STORE MGR";
+    public const string Manager = "Manager";
+    public const string Cashier = "Cashier";
 
-    public static readonly string[] AllRoles = [Cashier, SupplierStaff, StoreManager];
+    public static readonly string[] AllRoles = [Manager, Cashier];
 
     public static string NormalizeRole(string? role)
     {
         if (string.IsNullOrWhiteSpace(role)) return Cashier;
-        var r = role.Trim().ToUpperInvariant();
-        if (r.Contains("SUPPL") || r.Contains("STOCK") || r.Contains("INV")) return SupplierStaff;
-        if (r.Contains("MGR") || r.Contains("MANAGE")) return StoreManager;
+        var r = role.Trim();
+        if (r.Contains("MGR", StringComparison.OrdinalIgnoreCase) || 
+            r.Contains("MANAGE", StringComparison.OrdinalIgnoreCase)) 
+            return Manager;
         return Cashier;
     }
 }

@@ -6,10 +6,12 @@ export default function WasteForm({
   onSubmit = () => {},
   isSubmitting = false
 }) {
-  const [selectedMeal, setSelectedMeal] = useState(meals[0]?.id || 'meal-a');
-  const [quantity, setQuantity] = useState(2);
+  const [selectedMeal, setSelectedMeal] = useState('');
+  const [quantity, setQuantity] = useState(1);
   const [reasonCode, setReasonCode] = useState('Dropped / Floor Contamination');
   const [attestation, setAttestation] = useState('Verified by Shift Supervisor');
+
+  const effectiveMealId = selectedMeal || String(meals[0]?.id ?? meals[0]?.mealId ?? '');
 
   const reasonOptions = [
     'Dropped / Floor Contamination',
@@ -21,8 +23,12 @@ export default function WasteForm({
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!effectiveMealId) {
+      alert('Please select a target set meal.');
+      return;
+    }
     onSubmit({
-      mealId: selectedMeal,
+      mealId: effectiveMealId,
       quantity: Number(quantity),
       reasonCode,
       attestation

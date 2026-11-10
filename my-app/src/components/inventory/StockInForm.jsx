@@ -6,18 +6,24 @@ export default function StockInForm({
   onSubmit = () => {},
   isSubmitting = false
 }) {
-  const [selectedMeal, setSelectedMeal] = useState(meals[0]?.id || 'meal-a');
-  const [quantity, setQuantity] = useState(25);
-  const [batchTag, setBatchTag] = useState('BT-AM-0842');
-  const [notes, setNotes] = useState('Morning prep tray intake - Terminal direct');
+  const [selectedMeal, setSelectedMeal] = useState('');
+  const [quantity, setQuantity] = useState(10);
+  const [batchTag, setBatchTag] = useState('');
+  const [notes, setNotes] = useState('');
+
+  const effectiveMealId = selectedMeal || String(meals[0]?.id ?? meals[0]?.mealId ?? '');
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!effectiveMealId) {
+      alert('Please select a target set meal.');
+      return;
+    }
     onSubmit({
-      mealId: selectedMeal,
+      mealId: effectiveMealId,
       quantity: Number(quantity),
-      batchTag,
-      notes
+      batchTag: batchTag || 'BT-INTAKE',
+      notes: notes || 'Manual Stock Intake'
     });
   };
 

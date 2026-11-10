@@ -81,6 +81,7 @@ public class AuthController : ControllerBase
             Success = true,
             Message = "Authentication successful",
             Token = token,
+            Role = primaryRole,
             User = new UserProfileDto
             {
                 Id = user.Id,
