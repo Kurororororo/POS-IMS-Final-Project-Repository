@@ -94,7 +94,7 @@ public class StockController : ControllerBase
 
     /// <summary>
     /// POST /api/stock/in
-    /// Manager only. Increases stock and writes an InventoryLogs row.
+    /// Manager only. Increases stock and writes an InventoryLogs row with concurrency locking.
     /// </summary>
     [HttpPost("in")]
     [Authorize(Roles = "Manager")]
@@ -105,72 +105,89 @@ public class StockController : ControllerBase
             return BadRequest(new { message = "Quantity must be greater than zero." });
         }
 
-        var menuItem = await _context.MenuItems
-            .Include(m => m.Stock)
-            .FirstOrDefaultAsync(m => m.Id == request.MenuItemId);
-
-        if (menuItem == null)
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+        try
         {
-            return NotFound(new { message = $"Menu item with ID {request.MenuItemId} not found." });
-        }
+            var menuItem = await _context.MenuItems
+                .FirstOrDefaultAsync(m => m.Id == request.MenuItemId);
 
-        if (menuItem.Stock == null)
-        {
-            menuItem.Stock = new Stock
+            if (menuItem == null)
+            {
+                await transaction.RollbackAsync();
+                return NotFound(new { message = $"Menu item with ID {request.MenuItemId} not found." });
+            }
+
+            // Pessimistic row lock on Stock row to prevent concurrent race conditions
+            var stock = await _context.Stock
+                .FromSqlInterpolated($"SELECT * FROM \"Stock\" WHERE \"MenuItemId\" = {request.MenuItemId} FOR UPDATE")
+                .FirstOrDefaultAsync();
+
+            if (stock == null)
+            {
+                stock = new Stock
+                {
+                    MenuItemId = menuItem.Id,
+                    CurrentStock = request.Quantity,
+                    ReorderPar = 15
+                };
+                await _context.Stock.AddAsync(stock);
+            }
+            else
+            {
+                stock.CurrentStock += request.Quantity;
+            }
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var actorName = User.FindFirstValue(ClaimTypes.Name) ?? "Manager";
+
+            var log = new InventoryLog
             {
                 MenuItemId = menuItem.Id,
-                CurrentStock = 0,
-                ReorderPar = 15
+                EventType = "STOCK_IN",
+                Quantity = request.Quantity,
+                BatchTag = string.IsNullOrWhiteSpace(request.BatchTag) ? $"INTAKE-{DateTime.UtcNow:MMdd}" : request.BatchTag.Trim(),
+                Notes = request.Notes?.Trim(),
+                UserId = userId,
+                CreatedAt = DateTime.UtcNow
             };
-            await _context.Stock.AddAsync(menuItem.Stock);
+
+            await _context.InventoryLogs.AddAsync(log);
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return Ok(new
+            {
+                success = true,
+                message = $"Stock increased by {request.Quantity} units for '{menuItem.Name}'.",
+                item = new
+                {
+                    id = menuItem.Id,
+                    name = menuItem.Name,
+                    currentStock = stock.CurrentStock,
+                    reorderPar = stock.ReorderPar
+                },
+                log = new
+                {
+                    id = log.Id,
+                    time = log.CreatedAt.ToString("HH:mm:ss"),
+                    eventType = log.EventType,
+                    skuName = menuItem.Name,
+                    adjustment = $"+{request.Quantity}",
+                    operatorName = actorName,
+                    memo = $"Batch {log.BatchTag} · {log.Notes ?? "Stock intake"}"
+                }
+            });
         }
-
-        menuItem.Stock.CurrentStock += request.Quantity;
-
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var actorName = User.FindFirstValue(ClaimTypes.Name) ?? "Manager";
-
-        var log = new InventoryLog
+        catch (Exception ex)
         {
-            MenuItemId = menuItem.Id,
-            EventType = "STOCK_IN",
-            Quantity = request.Quantity,
-            BatchTag = string.IsNullOrWhiteSpace(request.BatchTag) ? $"INTAKE-{DateTime.UtcNow:MMdd}" : request.BatchTag.Trim(),
-            Notes = request.Notes?.Trim(),
-            UserId = userId,
-            CreatedAt = DateTime.UtcNow
-        };
-
-        await _context.InventoryLogs.AddAsync(log);
-        await _context.SaveChangesAsync();
-
-        return Ok(new
-        {
-            success = true,
-            message = $"Stock increased by {request.Quantity} units for '{menuItem.Name}'.",
-            item = new
-            {
-                id = menuItem.Id,
-                name = menuItem.Name,
-                currentStock = menuItem.Stock.CurrentStock,
-                reorderPar = menuItem.Stock.ReorderPar
-            },
-            log = new
-            {
-                id = log.Id,
-                time = log.CreatedAt.ToString("HH:mm:ss"),
-                eventType = log.EventType,
-                skuName = menuItem.Name,
-                adjustment = $"+{request.Quantity}",
-                operatorName = actorName,
-                memo = $"Batch {log.BatchTag} · {log.Notes ?? "Stock intake"}"
-            }
-        });
+            await transaction.RollbackAsync();
+            return StatusCode(500, new { message = "Error recording stock in", error = ex.Message });
+        }
     }
 
     /// <summary>
     /// POST /api/stock/waste
-    /// Manager only. Decreases stock, rejects if quantity > current stock,
+    /// Manager only. Decreases stock with row lock, rejects if quantity > current stock,
     /// requires reason code and attestation, writes an InventoryLogs row.
     /// </summary>
     [HttpPost("waste")]
@@ -192,65 +209,81 @@ public class StockController : ControllerBase
             return BadRequest(new { message = "Attestation is required to certify inventory disposal." });
         }
 
-        var menuItem = await _context.MenuItems
-            .Include(m => m.Stock)
-            .FirstOrDefaultAsync(m => m.Id == request.MenuItemId);
-
-        if (menuItem == null)
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+        try
         {
-            return NotFound(new { message = $"Menu item with ID {request.MenuItemId} not found." });
-        }
+            var menuItem = await _context.MenuItems
+                .FirstOrDefaultAsync(m => m.Id == request.MenuItemId);
 
-        var currentStock = menuItem.Stock?.CurrentStock ?? 0;
-        if (request.Quantity > currentStock)
-        {
-            return Conflict(new
+            if (menuItem == null)
             {
-                message = $"Cannot record waste exceeding available stock. Available: {currentStock}, Requested: {request.Quantity}."
+                await transaction.RollbackAsync();
+                return NotFound(new { message = $"Menu item with ID {request.MenuItemId} not found." });
+            }
+
+            // Pessimistic row lock on Stock row to prevent concurrent overselling/overdisposal
+            var stock = await _context.Stock
+                .FromSqlInterpolated($"SELECT * FROM \"Stock\" WHERE \"MenuItemId\" = {request.MenuItemId} FOR UPDATE")
+                .FirstOrDefaultAsync();
+
+            var currentStock = stock?.CurrentStock ?? 0;
+            if (request.Quantity > currentStock)
+            {
+                await transaction.RollbackAsync();
+                return Conflict(new
+                {
+                    message = $"Cannot record waste exceeding available stock. Available: {currentStock}, Requested: {request.Quantity}."
+                });
+            }
+
+            stock!.CurrentStock -= request.Quantity;
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var actorName = User.FindFirstValue(ClaimTypes.Name) ?? "Manager";
+
+            var log = new InventoryLog
+            {
+                MenuItemId = menuItem.Id,
+                EventType = "WASTE",
+                Quantity = -request.Quantity,
+                ReasonCode = request.ReasonCode.Trim(),
+                Attestation = request.Attestation.Trim(),
+                Notes = request.Notes?.Trim(),
+                UserId = userId,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await _context.InventoryLogs.AddAsync(log);
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return Ok(new
+            {
+                success = true,
+                message = $"Waste of {request.Quantity} units recorded for '{menuItem.Name}'.",
+                item = new
+                {
+                    id = menuItem.Id,
+                    name = menuItem.Name,
+                    currentStock = stock.CurrentStock,
+                    reorderPar = stock.ReorderPar
+                },
+                log = new
+                {
+                    id = log.Id,
+                    time = log.CreatedAt.ToString("HH:mm:ss"),
+                    eventType = log.EventType,
+                    skuName = menuItem.Name,
+                    adjustment = $"-{request.Quantity}",
+                    operatorName = actorName,
+                    memo = $"{log.ReasonCode} · {log.Attestation}"
+                }
             });
         }
-
-        menuItem.Stock!.CurrentStock -= request.Quantity;
-
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var actorName = User.FindFirstValue(ClaimTypes.Name) ?? "Manager";
-
-        var log = new InventoryLog
+        catch (Exception ex)
         {
-            MenuItemId = menuItem.Id,
-            EventType = "WASTE",
-            Quantity = -request.Quantity,
-            ReasonCode = request.ReasonCode.Trim(),
-            Attestation = request.Attestation.Trim(),
-            Notes = request.Notes?.Trim(),
-            UserId = userId,
-            CreatedAt = DateTime.UtcNow
-        };
-
-        await _context.InventoryLogs.AddAsync(log);
-        await _context.SaveChangesAsync();
-
-        return Ok(new
-        {
-            success = true,
-            message = $"Waste of {request.Quantity} units recorded for '{menuItem.Name}'.",
-            item = new
-            {
-                id = menuItem.Id,
-                name = menuItem.Name,
-                currentStock = menuItem.Stock.CurrentStock,
-                reorderPar = menuItem.Stock.ReorderPar
-            },
-            log = new
-            {
-                id = log.Id,
-                time = log.CreatedAt.ToString("HH:mm:ss"),
-                eventType = log.EventType,
-                skuName = menuItem.Name,
-                adjustment = $"-{request.Quantity}",
-                operatorName = actorName,
-                memo = $"{log.ReasonCode} · {log.Attestation}"
-            }
-        });
+            await transaction.RollbackAsync();
+            return StatusCode(500, new { message = "Error recording waste", error = ex.Message });
+        }
     }
 }

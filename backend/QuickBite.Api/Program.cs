@@ -102,11 +102,23 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<ITokenService, TokenService>();
 
 // 5. CORS for React Frontend (Vite)
+var configuredOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? Environment.GetEnvironmentVariable("ALLOWED_ORIGINS")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    ?? new[]
+    {
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "http://localhost:4173",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:4173"
+    };
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.SetIsOriginAllowed(_ => true)
+        policy.WithOrigins(configuredOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
@@ -134,7 +146,7 @@ if (args.Contains("--reset-blank-slate"))
 }
 
 // 7. Ensure Relational Database and Seed Initial Roles & Users
-await DbSeeder.SeedAsync(app.Services);
+await DbSeeder.SeedAsync(app.Services, app.Environment.IsDevelopment());
 
 // 8. Swagger Middleware (Accessible at /swagger)
 app.UseSwagger();

@@ -133,6 +133,21 @@ public class AuthController : ControllerBase
 
         var normalizedRole = UserRoles.NormalizeRole(request.Role);
 
+        // Security check: Only authenticated Managers can register new Manager accounts
+        if (normalizedRole == UserRoles.Manager)
+        {
+            var isAuthenticated = User?.Identity?.IsAuthenticated == true;
+            var isCallerManager = User != null && User.IsInRole(UserRoles.Manager);
+            if (!isAuthenticated || !isCallerManager)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new AuthResponse
+                {
+                    Success = false,
+                    Message = "Forbidden: Only authenticated Managers are authorized to register Manager accounts."
+                });
+            }
+        }
+
         var newUser = new ApplicationUser
         {
             UserName = request.Email,
