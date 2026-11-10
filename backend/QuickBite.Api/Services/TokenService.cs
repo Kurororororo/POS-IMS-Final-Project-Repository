@@ -17,7 +17,10 @@ public class TokenService : ITokenService
 
     public string GenerateJwtToken(ApplicationUser user, string role, bool rememberWorkstation)
     {
-        var secretKey = _config["Jwt:Key"] ?? "QuickBiteSuperSecretSecurityKey2026_HighContrastIndustrialPosIms!";
+        var secretKey = _config["Jwt:Key"];
+        if (string.IsNullOrWhiteSpace(secretKey) || secretKey.StartsWith("SET_VIA"))
+            throw new InvalidOperationException(
+                "Jwt:Key is not configured. Set it with dotnet user-secrets or the Jwt__Key environment variable.");    
         var issuer = _config["Jwt:Issuer"] ?? "QuickBiteAuth";
         var audience = _config["Jwt:Audience"] ?? "QuickBiteClient";
         var expireMinutes = rememberWorkstation ? 1440 : 480; // 24h if remembered, otherwise 8h

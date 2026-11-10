@@ -68,7 +68,10 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 
 // 3. JWT Authentication Configuration
 var jwtConfig = builder.Configuration.GetSection("Jwt");
-var secretKey = jwtConfig["Key"] ?? "QuickBiteSuperSecretSecurityKey2026_HighContrastIndustrialPosIms!";
+var secretKey = jwtConfig["Key"];
+if (string.IsNullOrWhiteSpace(secretKey) || secretKey.StartsWith("SET_VIA"))
+    throw new InvalidOperationException(
+        "Jwt:Key is not configured. Set it with dotnet user-secrets or the Jwt__Key environment variable.");
 var keyBytes = Encoding.UTF8.GetBytes(secretKey);
 
 builder.Services.AddAuthentication(options =>
