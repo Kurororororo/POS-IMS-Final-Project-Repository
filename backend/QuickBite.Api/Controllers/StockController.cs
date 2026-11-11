@@ -118,9 +118,18 @@ public class StockController : ControllerBase
             }
 
             // Pessimistic row lock on Stock row to prevent concurrent race conditions
-            var stock = await _context.Stock
-                .FromSqlInterpolated($"SELECT * FROM \"Stock\" WHERE \"MenuItemId\" = {request.MenuItemId} FOR UPDATE")
-                .FirstOrDefaultAsync();
+            Stock? stock;
+            if (_context.Database.IsNpgsql())
+            {
+                stock = await _context.Stock
+                    .FromSqlInterpolated($"SELECT * FROM \"Stock\" WHERE \"MenuItemId\" = {request.MenuItemId} FOR UPDATE")
+                    .FirstOrDefaultAsync();
+            }
+            else
+            {
+                stock = await _context.Stock
+                    .FirstOrDefaultAsync(s => s.MenuItemId == request.MenuItemId);
+            }
 
             if (stock == null)
             {
@@ -222,9 +231,18 @@ public class StockController : ControllerBase
             }
 
             // Pessimistic row lock on Stock row to prevent concurrent overselling/overdisposal
-            var stock = await _context.Stock
-                .FromSqlInterpolated($"SELECT * FROM \"Stock\" WHERE \"MenuItemId\" = {request.MenuItemId} FOR UPDATE")
-                .FirstOrDefaultAsync();
+            Stock? stock;
+            if (_context.Database.IsNpgsql())
+            {
+                stock = await _context.Stock
+                    .FromSqlInterpolated($"SELECT * FROM \"Stock\" WHERE \"MenuItemId\" = {request.MenuItemId} FOR UPDATE")
+                    .FirstOrDefaultAsync();
+            }
+            else
+            {
+                stock = await _context.Stock
+                    .FirstOrDefaultAsync(s => s.MenuItemId == request.MenuItemId);
+            }
 
             var currentStock = stock?.CurrentStock ?? 0;
             if (request.Quantity > currentStock)

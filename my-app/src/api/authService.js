@@ -3,8 +3,8 @@
 import { apiService } from './apiService';
 
 export const authService = {
-  async signIn({ emailOrUsername, password }) {
-    const res = await apiService.login(emailOrUsername, password);
+  async signIn({ emailOrUsername, password, rememberWorkstation = false }) {
+    const res = await apiService.login(emailOrUsername, password, rememberWorkstation);
     const userRole = res.role || res.user?.role || 'Cashier';
     const normalizedRole = userRole.toLowerCase().includes('manage') || userRole.toLowerCase().includes('mgr')
       ? 'Manager'

@@ -65,10 +65,21 @@ public class OrdersController : ControllerBase
 
         try
         {
-            // 3. PostgreSQL row-level pessimistic locking: SELECT ... FOR UPDATE ordered by MenuItemId
-            var stocks = await _context.Stock
-                .FromSqlInterpolated($"SELECT * FROM \"Stock\" WHERE \"MenuItemId\" = ANY({orderedItemIds}) FOR UPDATE")
-                .ToDictionaryAsync(s => s.MenuItemId);
+            // 3. PostgreSQL row-level pessimistic locking: SELECT ... FOR UPDATE ordered deterministically by MenuItemId
+            Dictionary<int, Stock> stocks;
+            if (_context.Database.IsNpgsql())
+            {
+                stocks = await _context.Stock
+                    .FromSqlInterpolated($"SELECT * FROM \"Stock\" WHERE \"MenuItemId\" = ANY({orderedItemIds}) ORDER BY \"MenuItemId\" FOR UPDATE")
+                    .ToDictionaryAsync(s => s.MenuItemId);
+            }
+            else
+            {
+                stocks = await _context.Stock
+                    .Where(s => orderedItemIds.Contains(s.MenuItemId))
+                    .OrderBy(s => s.MenuItemId)
+                    .ToDictionaryAsync(s => s.MenuItemId);
+            }
 
             var menuItems = await _context.MenuItems
                 .Where(m => orderedItemIds.Contains(m.Id))

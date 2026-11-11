@@ -37,7 +37,7 @@ export default function LoginScreen({ onLoginSuccess = () => {} }) {
           <ul style={{ fontSize: '12px', lineHeight: 1.6, paddingLeft: '20px', color: '#1e293b' }}>
             <li>Contact your on-duty Store Manager (<strong>EMP-8011</strong>) to reset terminal access.</li>
             <li>Use the physical supervisor override key for front registers.</li>
-            <li>Active Accounts: <code>manager@quickbite.internal</code> (Manager) &amp; <code>cashier@quickbite.internal</code> (Cashier) · Password: <code>Password123!</code></li>
+            <li>Designated system operator roles: <strong>Store Manager</strong> and <strong>Cashier Operator</strong>. Contact your system supervisor for credential provisioning.</li>
           </ul>
         </div>
       )
