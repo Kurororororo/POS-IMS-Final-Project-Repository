@@ -26,7 +26,7 @@ export default function AuditLogs({ logs = [] }) {
       <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
         <thead>
           <tr style={{ borderBottom: '1px solid #000000', fontSize: '10px', textTransform: 'uppercase', color: '#475569' }}>
-            <th style={{ padding: '8px 14px', fontWeight: '800' }}>TIME (EST)</th>
+            <th style={{ padding: '8px 14px', fontWeight: '800' }}>TIME (GMT+8)</th>
             <th style={{ padding: '8px 14px', fontWeight: '800' }}>EVENT TYPE</th>
             <th style={{ padding: '8px 14px', fontWeight: '800' }}>SET MEAL SKU</th>
             <th style={{ padding: '8px 14px', fontWeight: '800', textAlign: 'center' }}>ADJUSTMENT</th>

@@ -12,10 +12,30 @@ namespace QuickBite.Api.Controllers;
 public class StockController : ControllerBase
 {
     private readonly ApplicationDbContext _context;
+    private static readonly TimeZoneInfo ManilaTimeZone = ResolveManilaTimeZone();
 
     public StockController(ApplicationDbContext context)
     {
         _context = context;
+    }
+
+    private static TimeZoneInfo ResolveManilaTimeZone()
+    {
+        try
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById("Asia/Manila");
+        }
+        catch (TimeZoneNotFoundException)
+        {
+            try
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById("Singapore Standard Time");
+            }
+            catch (TimeZoneNotFoundException)
+            {
+                return TimeZoneInfo.CreateCustomTimeZone("Asia/Manila", TimeSpan.FromHours(8), "Asia/Manila", "Asia/Manila");
+            }
+        }
     }
 
     public record StockInRequest(
@@ -178,7 +198,7 @@ public class StockController : ControllerBase
                 log = new
                 {
                     id = log.Id,
-                    time = log.CreatedAt.ToString("HH:mm:ss"),
+                    time = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(log.CreatedAt, DateTimeKind.Utc), ManilaTimeZone).ToString("HH:mm:ss"),
                     eventType = log.EventType,
                     skuName = menuItem.Name,
                     adjustment = $"+{request.Quantity}",
@@ -289,7 +309,7 @@ public class StockController : ControllerBase
                 log = new
                 {
                     id = log.Id,
-                    time = log.CreatedAt.ToString("HH:mm:ss"),
+                    time = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(log.CreatedAt, DateTimeKind.Utc), ManilaTimeZone).ToString("HH:mm:ss"),
                     eventType = log.EventType,
                     skuName = menuItem.Name,
                     adjustment = $"-{request.Quantity}",

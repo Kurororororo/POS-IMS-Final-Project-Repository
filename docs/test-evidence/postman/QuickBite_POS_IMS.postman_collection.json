@@ -1,0 +1,696 @@
+{
+  "info": {
+    "_postman_id": "7f8b91a2-3c4d-5e6f-8a9b-0c1d2e3f4a5b",
+    "name": "QuickBite POS & IMS API (Supabase PostgreSQL)",
+    "description": "Full Postman test suite for QuickBite POS-IMS ASP.NET Core Web API with Supabase PostgreSQL, JWT Authentication (Manager & Cashier), Menu Management, Stock Matrix, Inventory Logs, Orders, and Analytics.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "managerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cashierToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdMenuItemId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Auth - Login as Manager",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test('Response contains valid JWT and Manager role', function () {",
+              "    pm.expect(jsonData.success).to.eql(true);",
+              "    pm.expect(jsonData.token).to.be.a('string');",
+              "    pm.expect(jsonData.role).to.eql('Manager');",
+              "});",
+              "pm.collectionVariables.set('token', jsonData.token);",
+              "pm.collectionVariables.set('managerToken', jsonData.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usernameOrEmail\": \"manager@quickbite.internal\",\n  \"password\": \"Password123!\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "02. Auth - Login as Cashier",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test('Response contains valid JWT and Cashier role', function () {",
+              "    pm.expect(jsonData.success).to.eql(true);",
+              "    pm.expect(jsonData.token).to.be.a('string');",
+              "    pm.expect(jsonData.role).to.eql('Cashier');",
+              "});",
+              "pm.collectionVariables.set('cashierToken', jsonData.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usernameOrEmail\": \"cashier@quickbite.internal\",\n  \"password\": \"Password123!\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "03. Menu Items - GET All Menu Items",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test('Returns menu items array', function () {",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "    pm.expect(jsonData.length).to.be.greaterThan(0);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/menu-items",
+          "host": ["{{baseUrl}}"],
+          "path": ["menu-items"]
+        }
+      }
+    },
+    {
+      "name": "04. Menu Items - GET by Category (SetMeal)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test('All returned items are SetMeals', function () {",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "    jsonData.forEach(function(item) {",
+              "        pm.expect(item.category).to.eql('SetMeal');",
+              "    });",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/menu-items?category=SetMeal",
+          "host": ["{{baseUrl}}"],
+          "path": ["menu-items"],
+          "query": [{ "key": "category", "value": "SetMeal" }]
+        }
+      }
+    },
+    {
+      "name": "05. Menu Items - POST Create Menu Item (Manager)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201 Created or 200 OK', function () {",
+              "    pm.expect([200, 201]).to.include(pm.response.code);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test('Created item has valid ID and stock', function () {",
+              "    pm.expect(jsonData.id).to.be.a('number');",
+              "    pm.expect(jsonData.name).to.eql('Truffle Mushroom Burger Combo');",
+              "    pm.expect(jsonData.currentStock).to.eql(25);",
+              "});",
+              "pm.collectionVariables.set('createdMenuItemId', jsonData.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        },
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Truffle Mushroom Burger Combo\",\n  \"category\": \"SetMeal\",\n  \"price\": 349.00,\n  \"initialStock\": 25,\n  \"reorderPar\": 10\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/menu-items",
+          "host": ["{{baseUrl}}"],
+          "path": ["menu-items"]
+        }
+      }
+    },
+    {
+      "name": "06. Menu Items - PUT Update Menu Item (Manager)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test('Updated item reflects new price and par', function () {",
+              "    pm.expect(jsonData.price).to.eql(369.00);",
+              "    pm.expect(jsonData.reorderPar).to.eql(12);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        },
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Truffle Mushroom Burger Combo (Updated)\",\n  \"category\": \"SetMeal\",\n  \"price\": 369.00,\n  \"reorderPar\": 12,\n  \"isActive\": true\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/menu-items/{{createdMenuItemId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["menu-items", "{{createdMenuItemId}}"]
+        }
+      }
+    },
+    {
+      "name": "07. Stock - GET Stock Matrix",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test('Matrix contains items list and summary KPIs', function () {",
+              "    pm.expect(jsonData.items).to.be.an('array');",
+              "    pm.expect(jsonData.summary).to.be.an('object');",
+              "    pm.expect(jsonData.summary.totalSkus).to.be.greaterThan(0);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/stock",
+          "host": ["{{baseUrl}}"],
+          "path": ["stock"]
+        }
+      }
+    },
+    {
+      "name": "08. Stock - POST Stock In (Manager)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test('Stock in was recorded with audit log', function () {",
+              "    pm.expect(jsonData.success).to.eql(true);",
+              "    pm.expect(jsonData.item).to.be.an('object');",
+              "    pm.expect(jsonData.log).to.be.an('object');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        },
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"menuItemId\": 1,\n  \"quantity\": 10,\n  \"batchTag\": \"PM-BATCH-01\",\n  \"notes\": \"Restock delivery intake\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/stock/in",
+          "host": ["{{baseUrl}}"],
+          "path": ["stock", "in"]
+        }
+      }
+    },
+    {
+      "name": "09. Stock - POST Waste (Manager)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test('Waste was recorded successfully', function () {",
+              "    pm.expect(jsonData.success).to.eql(true);",
+              "    pm.expect(jsonData.log.adjustment).to.eql('-1');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        },
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"menuItemId\": 1,\n  \"quantity\": 1,\n  \"reasonCode\": \"DAMAGED\",\n  \"attestation\": \"Certified disposal by Manager MGR-001\",\n  \"notes\": \"Buns squished during delivery\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/stock/waste",
+          "host": ["{{baseUrl}}"],
+          "path": ["stock", "waste"]
+        }
+      }
+    },
+    {
+      "name": "10. Inventory Logs - GET Audit Logs (Manager)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test('Returns audit logs array', function () {",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "    pm.expect(jsonData.length).to.be.greaterThan(0);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/inventory-logs",
+          "host": ["{{baseUrl}}"],
+          "path": ["inventory-logs"]
+        }
+      }
+    },
+    {
+      "name": "11. Orders - POST Create Order (Cashier)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test('Order was finalized with correct calculations', function () {",
+              "    pm.expect(jsonData.success).to.eql(true);",
+              "    pm.expect(jsonData.orderId).to.be.a('number');",
+              "    pm.expect(jsonData.subtotal).to.eql(558.00);",
+              "    pm.expect(jsonData.total).to.eql(558.00);",
+              "    pm.expect(jsonData.changeDue).to.eql(42.00);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{cashierToken}}", "type": "string" }]
+        },
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderType\": \"DineIn\",\n  \"cashTendered\": 600.00,\n  \"items\": [\n    {\n      \"menuItemId\": 1,\n      \"quantity\": 2\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/orders",
+          "host": ["{{baseUrl}}"],
+          "path": ["orders"]
+        }
+      }
+    },
+    {
+      "name": "12. Reports - GET Summary (Manager)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test('Summary contains live KPIs and analytics data', function () {",
+              "    pm.expect(jsonData.kpis).to.be.an('object');",
+              "    pm.expect(jsonData.kpis.totalOrdersCompleted).to.be.greaterThan(0);",
+              "    pm.expect(jsonData.hourlyVolume).to.be.an('array');",
+              "    pm.expect(jsonData.salesMix).to.be.an('array');",
+              "    pm.expect(jsonData.topRankings).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reports/summary?period=DAILY",
+          "host": ["{{baseUrl}}"],
+          "path": ["reports", "summary"],
+          "query": [{ "key": "period", "value": "DAILY" }]
+        }
+      }
+    },
+    {
+      "name": "13. Negative - Cashier Calling Manager Stock In (Expect 403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 403 Forbidden', function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{cashierToken}}", "type": "string" }]
+        },
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"menuItemId\": 1,\n  \"quantity\": 5\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/stock/in",
+          "host": ["{{baseUrl}}"],
+          "path": ["stock", "in"]
+        }
+      }
+    },
+    {
+      "name": "14. Negative - No Token Calling Stock (Expect 401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 401 Unauthorized', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/stock",
+          "host": ["{{baseUrl}}"],
+          "path": ["stock"]
+        }
+      }
+    },
+    {
+      "name": "15. Negative - Invalid Price <= 0 (Expect 400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        },
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Zero Price Item\",\n  \"category\": \"Side\",\n  \"price\": -10.00\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/menu-items",
+          "host": ["{{baseUrl}}"],
+          "path": ["menu-items"]
+        }
+      }
+    },
+    {
+      "name": "16. Negative - Waste Exceeding Stock (Expect 409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 409 Conflict', function () {",
+              "    pm.response.to.have.status(409);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        },
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"menuItemId\": 1,\n  \"quantity\": 99999,\n  \"reasonCode\": \"EXPIRED\",\n  \"attestation\": \"Certified by Manager\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/stock/waste",
+          "host": ["{{baseUrl}}"],
+          "path": ["stock", "waste"]
+        }
+      }
+    },
+    {
+      "name": "17. Negative - Order Insufficient Stock (Expect 409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 409 Conflict', function () {",
+              "    pm.response.to.have.status(409);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{cashierToken}}", "type": "string" }]
+        },
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderType\": \"DineIn\",\n  \"cashTendered\": 9999999.00,\n  \"items\": [\n    {\n      \"menuItemId\": 1,\n      \"quantity\": 99999\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/orders",
+          "host": ["{{baseUrl}}"],
+          "path": ["orders"]
+        }
+      }
+    },
+    {
+      "name": "18. Menu Items - DELETE Menu Item (Manager)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test('Item was soft deleted', function () {",
+              "    pm.expect(jsonData.softDeleted).to.eql(true);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/menu-items/{{createdMenuItemId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["menu-items", "{{createdMenuItemId}}"]
+        }
+      }
+    }
+  ]
+}
