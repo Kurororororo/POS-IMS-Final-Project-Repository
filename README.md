@@ -473,6 +473,25 @@ QuickBite is configured for cloud deployment across three modular services:
 - **Environment Variable (set BEFORE triggering the build):**
   - `VITE_API_URL`: Your deployed Render API address with `/api` path (e.g., `https://quickbite-api.onrender.com/api`)
 
+### Adding users
+
+The app has no sign-up screen. Managers create accounts through the API:
+
+1. `POST /api/auth/login` as a Manager and copy the `token` from the response.
+2. `POST /api/auth/register` with the header `Authorization: Bearer <token>` and this JSON body:
+
+```json
+{
+  "fullName": "Full Name",
+  "employeeId": "CSH-002",
+  "email": "user@example.com",
+  "role": "Cashier",
+  "password": "at-least-8-characters-with-a-digit"
+}
+```
+
+Roles are `Manager` or `Cashier`. To disable a user, set `IsActive` to `false` in the `AspNetUsers` table instead of deleting the row, so past orders and audit logs stay intact.
+
 ---
 
 ## 17. Known Limitations and Future Improvements
