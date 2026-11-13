@@ -92,10 +92,11 @@ class ApiService {
   // ==========================================
   // Auth Endpoints
   // ==========================================
-  async login(usernameOrEmail, password) {
+  async login(usernameOrEmail, password, rememberWorkstation = false) {
     const payload = {
       usernameOrEmail: usernameOrEmail.trim(),
-      password
+      password,
+      rememberWorkstation: Boolean(rememberWorkstation)
     };
     const res = await this.request('/auth/login', {
       method: 'POST',

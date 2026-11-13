@@ -52,37 +52,60 @@ public class OrdersController : ControllerBase
             }
         }
 
-        // 1. Begin atomic transaction
+        // 1. Aggregate duplicate MenuItemIds before validating and deducting stock
+        var aggregatedItems = request.Items
+            .GroupBy(i => i.MenuItemId)
+            .Select(g => new { MenuItemId = g.Key, TotalQuantity = g.Sum(x => x.Quantity) })
+            .ToList();
+
+        var orderedItemIds = aggregatedItems.Select(x => x.MenuItemId).OrderBy(id => id).ToArray();
+
+        // 2. Begin atomic transaction
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
         try
         {
-            // Gather all requested items and their stock
-            var requestedIds = request.Items.Select(i => i.MenuItemId).Distinct().ToList();
+            // 3. PostgreSQL row-level pessimistic locking: SELECT ... FOR UPDATE ordered deterministically by MenuItemId
+            Dictionary<int, Stock> stocks;
+            if (_context.Database.IsNpgsql())
+            {
+                stocks = await _context.Stock
+                    .FromSqlInterpolated($"SELECT * FROM \"Stock\" WHERE \"MenuItemId\" = ANY({orderedItemIds}) ORDER BY \"MenuItemId\" FOR UPDATE")
+                    .ToDictionaryAsync(s => s.MenuItemId);
+            }
+            else
+            {
+                stocks = await _context.Stock
+                    .Where(s => orderedItemIds.Contains(s.MenuItemId))
+                    .OrderBy(s => s.MenuItemId)
+                    .ToDictionaryAsync(s => s.MenuItemId);
+            }
+
             var menuItems = await _context.MenuItems
-                .Include(m => m.Stock)
-                .Where(m => requestedIds.Contains(m.Id))
+                .Where(m => orderedItemIds.Contains(m.Id))
                 .ToDictionaryAsync(m => m.Id);
 
-            foreach (var reqItem in request.Items)
+            // 4. Validate menu items exist, are active, and have sufficient stock
+            foreach (var agg in aggregatedItems)
             {
-                if (!menuItems.TryGetValue(reqItem.MenuItemId, out var menuItem) || !menuItem.IsActive)
+                if (!menuItems.TryGetValue(agg.MenuItemId, out var menuItem) || !menuItem.IsActive)
                 {
-                    return NotFound(new { message = $"Menu item with ID {reqItem.MenuItemId} not found or inactive." });
+                    await transaction.RollbackAsync();
+                    return BadRequest(new { message = $"Menu item with ID {agg.MenuItemId} not found or inactive." });
                 }
 
-                var currentStock = menuItem.Stock?.CurrentStock ?? 0;
-                if (currentStock < reqItem.Quantity)
+                if (!stocks.TryGetValue(agg.MenuItemId, out var stockItem) || stockItem.CurrentStock < agg.TotalQuantity)
                 {
+                    var available = stocks.TryGetValue(agg.MenuItemId, out var s) ? s.CurrentStock : 0;
                     await transaction.RollbackAsync();
                     return Conflict(new
                     {
-                        message = $"Insufficient stock for '{menuItem.Name}' (ID: {menuItem.Id}). Available: {currentStock}, Requested: {reqItem.Quantity}."
+                        message = $"Insufficient stock for '{menuItem.Name}' (ID: {menuItem.Id}). Available: {available}, Requested: {agg.TotalQuantity}."
                     });
                 }
             }
 
-            // Calculate Subtotal & Total
+            // 5. Calculate Subtotal & Total strictly using trusted database prices
             decimal subtotal = 0;
             var orderItems = new List<OrderItem>();
             var inventoryLogs = new List<InventoryLog>();
@@ -103,28 +126,14 @@ public class OrdersController : ControllerBase
                 var linePrice = menuItem.Price * reqItem.Quantity;
                 subtotal += linePrice;
 
-                // Deduct stock
-                menuItem.Stock!.CurrentStock -= reqItem.Quantity;
-
                 var orderItem = new OrderItem
                 {
                     Order = order,
                     MenuItemId = menuItem.Id,
                     Quantity = reqItem.Quantity,
-                    UnitPrice = menuItem.Price
+                    UnitPrice = menuItem.Price // Trusted database price snapshot
                 };
                 orderItems.Add(orderItem);
-
-                inventoryLogs.Add(new InventoryLog
-                {
-                    MenuItemId = menuItem.Id,
-                    EventType = "SALE",
-                    Quantity = -reqItem.Quantity,
-                    ReasonCode = "SALE_CHECKOUT",
-                    Notes = $"POS Checkout order item",
-                    UserId = cashierId,
-                    CreatedAt = DateTime.UtcNow
-                });
             }
 
             if (request.CashTendered < subtotal)
@@ -133,6 +142,33 @@ public class OrdersController : ControllerBase
                 return BadRequest(new
                 {
                     message = $"Cash tendered (₱{request.CashTendered:F2}) is less than total due (₱{subtotal:F2})."
+                });
+            }
+
+            // 6. Deduct inventory per aggregated item and append SALE inventory movement logs
+            foreach (var agg in aggregatedItems)
+            {
+                var stockItem = stocks[agg.MenuItemId];
+                if (stockItem.CurrentStock < agg.TotalQuantity)
+                {
+                    await transaction.RollbackAsync();
+                    return Conflict(new
+                    {
+                        message = $"Insufficient stock for ID {agg.MenuItemId} during checkout deduction."
+                    });
+                }
+
+                stockItem.CurrentStock -= agg.TotalQuantity;
+
+                inventoryLogs.Add(new InventoryLog
+                {
+                    MenuItemId = agg.MenuItemId,
+                    EventType = "SALE",
+                    Quantity = -agg.TotalQuantity,
+                    ReasonCode = "SALE_CHECKOUT",
+                    Notes = $"POS Checkout order item ({agg.TotalQuantity} units)",
+                    UserId = cashierId,
+                    CreatedAt = DateTime.UtcNow
                 });
             }
 

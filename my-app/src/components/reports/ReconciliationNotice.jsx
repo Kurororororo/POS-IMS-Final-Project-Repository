@@ -3,7 +3,7 @@ import '../../styles/quickbite.css';
 export default function ReconciliationNotice({
   batchId = "#842-PENDING",
   matchedAmount = 0.00,
-  note = "Physical cash drawer reconciled against database terminal records. No sales recorded yet."
+  note = "Expected shift drawer balance calculated from database records. Physical verification pending."
 }) {
   return (
     <div style={{
@@ -56,7 +56,7 @@ export default function ReconciliationNotice({
           letterSpacing: '0.5px',
           fontFamily: 'var(--qb-mono)'
         }}>
-          MATCHED: ₱{matchedAmount.toLocaleString('en-PH', { minimumFractionDigits: 2 })}
+          EXPECTED DRAWER: ₱{matchedAmount.toLocaleString('en-PH', { minimumFractionDigits: 2 })}
         </div>
       </div>
     </div>

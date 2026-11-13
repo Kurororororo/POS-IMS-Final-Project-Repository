@@ -10,7 +10,7 @@ public class LoginRequest
     [Required]
     public string Password { get; set; } = string.Empty;
 
-    public bool RememberWorkstation { get; set; } = true;
+    public bool RememberWorkstation { get; set; } = false;
 }
 
 public class RegisterRequest

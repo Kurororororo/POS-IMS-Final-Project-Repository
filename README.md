@@ -30,8 +30,8 @@
 - [13. Sample Accounts](#13-sample-accounts)
 - [14. How to Use](#14-how-to-use)
 - [15. Testing with Postman](#15-testing-with-postman)
-- [16. Known Limitations and Future Improvements](#16-known-limitations-and-future-improvements)
-- [17. Project Team and Acknowledgments](#17-project-team-and-acknowledgments)
+- [16. Deployment](#16-deployment)
+- [17. Known Limitations and Future Improvements](#17-known-limitations-and-future-improvements)
 - [18. License](#18-license)
 
 ---
@@ -319,12 +319,20 @@ cp my-app/.env.example my-app/.env
 
 Open `.env` in any text editor and fill in your Supabase connection parameters:
 ```ini
-DATABASE_URL=postgresql://postgres:<YOUR_PASSWORD>@db.<YOUR_PROJECT_REF>.supabase.co:5432/postgres
-ConnectionStrings__DefaultConnection=Host=db.<YOUR_PROJECT_REF>.supabase.co;Port=5432;Database=postgres;Username=postgres;Password=<YOUR_PASSWORD>;SSL Mode=Require;Trust Server Certificate=true;
-Jwt__Key=QuickBiteSuperSecretSecurityKey2026_HighContrastIndustrialPosIms!
+DATABASE_URL=postgresql://postgres.<YOUR_PROJECT_REF>:<YOUR_PASSWORD>@aws-0-<REGION>.pooler.supabase.com:5432/postgres
+ConnectionStrings__DefaultConnection=Host=aws-0-<REGION>.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.<YOUR_PROJECT_REF>;Password=<YOUR_PASSWORD>;SSL Mode=Require;Trust Server Certificate=true;
+Jwt__Key=<YOUR_SECURE_RANDOM_KEY_MINIMUM_32_CHARS>
 Jwt__Issuer=QuickBiteAuth
 Jwt__Audience=QuickBiteClient
 VITE_API_URL=http://localhost:5000/api
+```
+
+> [!NOTE]
+> **IPv4 Networks & Supabase Pooler:** If your network or hosting provider lacks IPv6 support, direct connections to `db.<YOUR_PROJECT_REF>.supabase.co` may fail or hang. Use the Supabase **Session Pooler** connection string (shown above) with username `postgres.<YOUR_PROJECT_REF>`.
+
+To generate a secure 256-bit random key for `Jwt__Key` in PowerShell, run:
+```powershell
+$bytes = [byte[]]::new(32); [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes); [Convert]::ToBase64String($bytes)
 ```
 
 ### Step 3: Run Database Migrations
@@ -353,14 +361,19 @@ Open your browser and navigate to `http://localhost:5173`.
 
 ## 12. Environment Variables
 
-| Variable | Target | Purpose | Where to Find in Supabase |
+| Variable | Target | Purpose | Description / Source |
 | :--- | :--- | :--- | :--- |
+| `ASPNETCORE_ENVIRONMENT` | Backend | Runtime hosting environment | `Development` or `Production` (gates Swagger and demo seeders) |
 | `DATABASE_URL` | Backend | PostgreSQL connection URI | Supabase -> Project Settings -> Database -> Connection string (URI) |
 | `ConnectionStrings__DefaultConnection` | Backend | ADO.NET connection string for Npgsql | Supabase -> Project Settings -> Database -> Connection string (ADO.NET) |
-| `Jwt__Key` | Backend | Cryptographic HMAC-SHA256 signing key (min 32 chars) | Custom secure secret string |
-| `Jwt__Issuer` | Backend | Identity token issuer identifier | Standard string (e.g. `QuickBiteAuth`) |
-| `Jwt__Audience` | Backend | Identity token recipient audience | Standard string (e.g. `QuickBiteClient`) |
-| `VITE_API_URL` | Frontend | Base address of ASP.NET Core API | Backend listening address (`http://localhost:5000/api`) |
+| `Jwt__Key` | Backend | Cryptographic HMAC-SHA256 signing key (min 32 chars) | Custom secure secret string (demo keys rejected in Production) |
+| `Jwt__Issuer` | Backend | Identity token issuer identifier | Standard string (e.g., `QuickBiteAuth`) |
+| `Jwt__Audience` | Backend | Identity token recipient audience | Standard string (e.g., `QuickBiteClient`) |
+| `ALLOWED_ORIGINS` | Backend | Allowed CORS frontend origins | Frontend origin with no trailing slash (e.g., `https://quickbite.vercel.app`) |
+| `BOOTSTRAP_MANAGER_EMAIL` | Backend | Initial production manager email | Optional, production only: used only if no Manager account exists yet |
+| `BOOTSTRAP_MANAGER_PASSWORD` | Backend | Initial production manager password | Optional, production only: min 8 chars with 1 digit; used only if no Manager exists |
+| `VITE_API_URL` | Frontend | Primary base address of API | Backend URL with `/api` prefix (e.g., `https://api.yourdomain.com/api`) |
+| `VITE_API_BASE_URL` | Frontend | Alternate base address of API | Fallback variable supported by `apiClient.js` |
 
 > **Security Warning**: Real passwords, connection strings, and secret keys must **never** be committed to GitHub. Keep them strictly in local `.env` files protected by `.gitignore`.
 
@@ -368,22 +381,25 @@ Open your browser and navigate to `http://localhost:5173`.
 
 ## 13. Sample Accounts
 
-The database seeder automatically initializes the following accounts upon first launch:
+> [!IMPORTANT]
+> The sample accounts below are created **ONLY** when `ASPNETCORE_ENVIRONMENT=Development`. In production, these test accounts are never generated and must **never** be used on a live site. Production environments provision their initial manager via `BOOTSTRAP_MANAGER_EMAIL` and `BOOTSTRAP_MANAGER_PASSWORD`.
+
+The database seeder automatically initializes the following test accounts upon first launch in Development mode:
 
 | Role | Username / Email | Password | Permissions & Scope |
 | :--- | :--- | :--- | :--- |
 | **Manager** | `manager@quickbite.internal` | `Password123!` | Full privileges: Menu Item CRUD, Stock In, Waste, Audit Logs, Sales Reports, and POS |
 | **Cashier** | `cashier@quickbite.internal` | `Password123!` | POS Terminal only: Menu browsing, cart entry, and order completion |
 
-> *Disclaimer: These sample credentials are for academic demonstration and local testing only. In any production or publicly accessible deployment, they must be changed or removed immediately.*
-
 ---
 
 ## 14. How to Use
 
+> *Note: The walkthroughs below use the sample credentials available ONLY when `ASPNETCORE_ENVIRONMENT=Development`. On a live site, log in using your bootstrapped Manager account or operator credentials provisioned by a manager.*
+
 ### Walkthrough for Cashier
 1. Navigate to `http://localhost:5173`.
-2. Sign in using `cashier@quickbite.internal` / `Password123!`.
+2. Sign in using `cashier@quickbite.internal` / `Password123!` (Development mode only).
 3. The interface opens directly to the **POS Terminal** with an empty order ticket.
 4. Filter by category (`ALL ITEMS`, `SET MEALS [COMBO]`, `SIDES`, `BEVERAGES`).
 5. Click an item to add it to the ticket. Use the `+` / `-` buttons to adjust quantity.
@@ -391,7 +407,7 @@ The database seeder automatically initializes the following accounts upon first 
 7. Click **ACCEPT ORDER [CASH TENDER]**. The system atomically commits the order, decrements stock in Supabase, displays the change due, and resets the ticket.
 
 ### Walkthrough for Manager
-1. Sign in using `manager@quickbite.internal` / `Password123!`.
+1. Sign in using `manager@quickbite.internal` / `Password123!` (Development mode only; in production, use your bootstrapped manager account).
 2. The interface opens to the **Inventory & Menu Console** with navigation buttons in the top header (`[ POS TERMINAL ]`, `[ INVENTORY & MENU ]`, `[ REPORTS ]`).
 3. **Menu Item Management**: Click **+ MENU ITEMS (ADD/EDIT/DELETE)**. Add a new combo by filling in Name, Category, Price, Stock, and Par, then click **+ SAVE MENU ITEM TO DATABASE**.
 4. **Stock Intake**: Switch to **STOCK MATRIX & LOGS**. In the **QUICK STOCK IN INTAKE** form, select an item, input the quantity received and batch tag, and click **RECORD STOCK IN**. Stock counts and audit logs update immediately.
@@ -423,9 +439,65 @@ An automated 18-request Postman test collection is provided in [`QuickBite_POS_I
 
 ---
 
-## 16. Known Limitations and Future Improvements
+## 16. Deployment
+
+QuickBite is configured for cloud deployment across three modular services:
+
+### 1. Database (Supabase)
+- Create a PostgreSQL project on [Supabase](https://supabase.com/).
+- Use the **Session Pooler** connection string (IPv4 compatible) from **Project Settings $\rightarrow$ Database**.
+- Apply EF Core database migrations targeting the cloud database (`dotnet ef database update --project backend/QuickBite.Api`).
+
+### 2. Backend API (Render)
+- Deploy as a **Web Service** on [Render](https://render.com/) linked to your repository.
+- **Environment:** `Docker`
+- **Root Directory:** `backend/QuickBite.Api`
+- **Health Check Path:** `/api/health`
+- **Environment Variables:**
+  - `ASPNETCORE_ENVIRONMENT`: `Production`
+  - `ConnectionStrings__DefaultConnection`: Your Supabase pooler connection string
+  - `Jwt__Key`: 256-bit secure secret key
+  - `ALLOWED_ORIGINS`: Your Vercel frontend URL (no trailing slash, e.g., `https://quickbite.vercel.app`)
+  - `BOOTSTRAP_MANAGER_EMAIL`: Initial manager email (optional, for first-time database provisioning)
+  - `BOOTSTRAP_MANAGER_PASSWORD`: Initial manager password (optional, min 8 chars + 1 digit)
+
+> [!NOTE]
+> **Free-Tier Sleep Behavior:** On Render's free tier, the backend web service spins down (sleeps) after ~15 minutes of inactivity. When a new request arrives, cold-boot startup may take 30–50 seconds before the service begins responding.
+
+### 3. Frontend Client (Vercel)
+- Deploy as a web project on [Vercel](https://vercel.com/) linked to the repository.
+- **Framework Preset:** `Vite`
+- **Root Directory:** `my-app`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **Environment Variable (set BEFORE triggering the build):**
+  - `VITE_API_URL`: Your deployed Render API address with `/api` path (e.g., `https://quickbite-api.onrender.com/api`)
+
+### Adding users
+
+The app has no sign-up screen. Managers create accounts through the API:
+
+1. `POST /api/auth/login` as a Manager and copy the `token` from the response.
+2. `POST /api/auth/register` with the header `Authorization: Bearer <token>` and this JSON body:
+
+```json
+{
+  "fullName": "Full Name",
+  "employeeId": "CSH-002",
+  "email": "user@example.com",
+  "role": "Cashier",
+  "password": "at-least-8-characters-with-a-digit"
+}
+```
+
+Roles are `Manager` or `Cashier`. To disable a user, set `IsActive` to `false` in the `AspNetUsers` table instead of deleting the row, so past orders and audit logs stay intact.
+
+---
+
+## 17. Known Limitations and Future Improvements
 
 ### Known Limitations
+- **Free-Tier Backend Cold Starts**: When deployed on Render's free tier, the backend web service spins down after approximately 15 minutes of inactivity. The initial incoming request incurs a 30–50 second cold-start wake-up delay before responding.
 - **Single Branch Scope**: Built for single-store quick-service operations. Does not support multi-store inventory transfers or branch routing.
 - **Cash-Only Checkout**: Designed strictly for physical cash drawer reconciliation; credit cards, NFC, and QR payments (e.g., GCash/Maya) are not integrated.
 - **Finished-Item Inventory Only**: Tracks inventory at the meal and combo level rather than raw raw ingredients (e.g., patties, buns, syrup bags).
@@ -438,6 +510,6 @@ An automated 18-request Postman test collection is provided in [`QuickBite_POS_I
 
 ---
 
-## 17. License
+## 18. License
 
 This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.

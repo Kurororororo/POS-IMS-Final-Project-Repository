@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Header from '../common/Header';
 import MenuCatalog from './MenuCatalog';
 import OrderTicket from './OrderTicket';
@@ -24,6 +24,7 @@ export default function POSTerminal({
   const [cartItems, setCartItems] = useState([]);
   const [cashTendered, setCashTendered] = useState(0);
   const [isProcessing, setIsProcessing] = useState(false);
+  const isSubmittingRef = useRef(false);
 
   // Load menu items from live API database
   const loadMenu = async () => {
@@ -84,6 +85,8 @@ export default function POSTerminal({
   };
 
   const handleAcceptOrder = async () => {
+    if (isSubmittingRef.current || isProcessing) return;
+
     if (cartItems.length === 0) {
       alert('The ticket is empty. Please add items from the menu before checkout.');
       return;
@@ -94,6 +97,7 @@ export default function POSTerminal({
       return;
     }
 
+    isSubmittingRef.current = true;
     setIsProcessing(true);
     try {
       const res = await posService.recordSale({
@@ -114,14 +118,16 @@ export default function POSTerminal({
       // Refresh live menu stock remaining from database
       await loadMenu();
 
-      // Clear ticket and advance order sequence
+      // Clear ticket and advance order sequence only on confirmed success
       setOrderNumber(prev => prev + 1);
       setCartItems([]);
       setCashTendered(0);
     } catch (err) {
       alert(`Error recording sale: ${err.message}`);
+      // Cart items and cash tendered remain preserved on checkout failure
     } finally {
       setIsProcessing(false);
+      isSubmittingRef.current = false;
     }
   };
 

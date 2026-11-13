@@ -58,6 +58,16 @@ public class AuthController : ControllerBase
             });
         }
 
+        // Account active status guard
+        if (!user.IsActive)
+        {
+            return Unauthorized(new AuthResponse
+            {
+                Success = false,
+                Message = "Invalid credentials. Operator account is deactivated or invalid."
+            });
+        }
+
         // 2. Validate Password with Identity
         var signInResult = await _signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: false);
         if (!signInResult.Succeeded)
@@ -96,8 +106,10 @@ public class AuthController : ControllerBase
 
     /// <summary>
     /// Registers a new operator profile into ASP.NET Core Identity relational database.
+    /// Restricted strictly to authenticated Managers only.
     /// </summary>
     [HttpPost("register")]
+    [Authorize(Roles = "Manager")]
     public async Task<ActionResult<AuthResponse>> Register([FromBody] RegisterRequest request)
     {
         if (!ModelState.IsValid)
@@ -140,6 +152,7 @@ public class AuthController : ControllerBase
             FullName = request.FullName,
             EmployeeId = request.EmployeeId,
             TerminalLocation = request.TerminalLocation,
+            IsActive = true,
             EmailConfirmed = true,
             CreatedAt = DateTime.UtcNow
         };

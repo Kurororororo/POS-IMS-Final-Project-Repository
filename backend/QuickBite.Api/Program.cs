@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -72,6 +73,22 @@ var secretKey = jwtConfig["Key"];
 if (string.IsNullOrWhiteSpace(secretKey) || secretKey.StartsWith("SET_VIA"))
     throw new InvalidOperationException(
         "Jwt:Key is not configured. Set it with dotnet user-secrets or the Jwt__Key environment variable.");
+
+if (builder.Environment.IsProduction())
+{
+    var knownInsecureKeys = new[]
+    {
+        "QuickBiteSuperSecretSecurityKey2026_HighContrastIndustrialPosIms!",
+        "YOUR_SECURE_RANDOM_256_BIT_SECRET_KEY_MINIMUM_32_CHARACTERS",
+        "SET_VIA_USER_SECRETS_OR_ENVIRONMENT_VARIABLE"
+    };
+
+    if (knownInsecureKeys.Any(k => string.Equals(secretKey, k, StringComparison.OrdinalIgnoreCase)))
+    {
+        throw new InvalidOperationException("Production security violation: Default or demonstration JWT keys cannot be used in a production environment.");
+    }
+}
+
 var keyBytes = Encoding.UTF8.GetBytes(secretKey);
 
 builder.Services.AddAuthentication(options =>
@@ -94,6 +111,27 @@ builder.Services.AddAuthentication(options =>
         ValidateLifetime = true,
         ClockSkew = TimeSpan.Zero
     };
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var userManager = context.HttpContext.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
+            var userId = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier)
+                         ?? context.Principal?.FindFirstValue("sub");
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                context.Fail("Unauthorized: Missing user identifier claim.");
+                return;
+            }
+
+            var user = await userManager.FindByIdAsync(userId);
+            if (user == null || !user.IsActive)
+            {
+                context.Fail("Unauthorized: Operator account is inactive or disabled.");
+            }
+        }
+    };
 });
 
 builder.Services.AddAuthorization();
@@ -102,11 +140,23 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<ITokenService, TokenService>();
 
 // 5. CORS for React Frontend (Vite)
+var configuredOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? Environment.GetEnvironmentVariable("ALLOWED_ORIGINS")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    ?? new[]
+    {
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "http://localhost:4173",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:4173"
+    };
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.SetIsOriginAllowed(_ => true)
+        policy.WithOrigins(configuredOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
@@ -134,22 +184,25 @@ if (args.Contains("--reset-blank-slate"))
 }
 
 // 7. Ensure Relational Database and Seed Initial Roles & Users
-await DbSeeder.SeedAsync(app.Services);
+await DbSeeder.SeedAsync(app.Services, app.Environment.IsDevelopment());
 
-// 8. Swagger Middleware (Accessible at /swagger)
-app.UseSwagger();
-app.UseSwaggerUI(c =>
+// 8. Swagger Middleware (Accessible at /swagger in Development only)
+if (app.Environment.IsDevelopment())
 {
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", "QuickBite POS-IMS API v1");
-    c.RoutePrefix = "swagger";
-});
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "QuickBite POS-IMS API v1");
+        c.RoutePrefix = "swagger";
+    });
+}
 
 app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
 
 // 9. Root Landing Page at http://localhost:5000
-app.MapGet("/", () => Results.Content(GetLandingPageHtml(), "text/html"));
+app.MapGet("/", () => Results.Content(GetLandingPageHtml(app.Environment.IsDevelopment()), "text/html"));
 
 // Health check endpoint
 app.MapGet("/api/health", () => Results.Ok(new
@@ -164,7 +217,7 @@ app.MapControllers();
 
 app.Run();
 
-static string GetLandingPageHtml() => """
+static string GetLandingPageHtml(bool isDevelopment) => $$"""
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -338,7 +391,7 @@ static string GetLandingPageHtml() => """
       <div class="grid">
         <div class="metric">
           <div class="metric-label">Relational Database</div>
-          <div class="metric-value">SQLite (quickbite_identity.db)</div>
+          <div class="metric-value">Supabase PostgreSQL (Npgsql)</div>
         </div>
         <div class="metric">
           <div class="metric-label">Authentication</div>
@@ -346,7 +399,7 @@ static string GetLandingPageHtml() => """
         </div>
         <div class="metric">
           <div class="metric-label">Identity Roles</div>
-          <div class="metric-value">Cashier · Supplier · Manager</div>
+          <div class="metric-value">Cashier · Manager</div>
         </div>
       </div>
 
@@ -357,36 +410,43 @@ static string GetLandingPageHtml() => """
       </div>
     </div>
 
+    {{(isDevelopment ? """
     <div class="test-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <strong style="font-size:13px; text-transform:uppercase;">Live JWT Authentication Tester:</strong>
+        <strong style="font-size:13px; text-transform:uppercase;">Development JWT Authentication Tester:</strong>
         <span style="font-size:11px; color:#64748b; font-family:var(--qb-mono);">POST /api/auth/login</span>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-outline" onclick="testLogin('cashier@quickbite.internal', 'Password123!')">
-          Test Cashier (EMP-9402)
-        </button>
-        <button class="btn btn-outline" onclick="testLogin('supplier@quickbite.internal', 'Password123!')">
-          Test Supplier (EMP-5520)
-        </button>
-        <button class="btn btn-outline" onclick="testLogin('manager@quickbite.internal', 'Password123!')">
-          Test Manager (EMP-8011)
-        </button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <input id="testEmail" type="text" placeholder="Username or Email" style="padding:8px 12px; border:1.5px solid #000; font-family:var(--qb-mono); font-size:12px; flex:1;" value="cashier@quickbite.internal" />
+        <input id="testPassword" type="password" placeholder="Password" style="padding:8px 12px; border:1.5px solid #000; font-family:var(--qb-mono); font-size:12px; flex:1;" />
+        <button class="btn btn-primary" onclick="testLoginManual()">Authenticate</button>
       </div>
-
-      <div class="test-output" id="output">Click any test button above to execute a live authentication request against ASP.NET Core Identity.</div>
+      <div class="test-output" id="output">Enter credentials and click Authenticate to test token issuance.</div>
     </div>
+    """ : """
+    <div class="test-box">
+      <strong style="font-size:13px; text-transform:uppercase;">Security Notice:</strong>
+      <p style="margin-top:8px; font-size:12px; color:#64748b; margin-bottom:0;">Interactive test console is restricted to local development environments.</p>
+    </div>
+    """)}}
   </main>
 
   <script>
-    async function testLogin(email, password) {
+    async function testLoginManual() {
+      const email = document.getElementById('testEmail') ? document.getElementById('testEmail').value.trim() : '';
+      const password = document.getElementById('testPassword') ? document.getElementById('testPassword').value : '';
       const output = document.getElementById('output');
+      if (!output) return;
+      if (!email || !password) {
+        output.innerText = 'Please enter both username/email and password.';
+        return;
+      }
       output.innerText = 'Calling POST /api/auth/login with credentials (' + email + ')...';
       try {
         const res = await fetch('/api/auth/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ usernameOrEmail: email, password: password, rememberWorkstation: true })
+          body: JSON.stringify({ usernameOrEmail: email, password: password, rememberWorkstation: false })
         });
         const data = await res.json();
         output.innerText = JSON.stringify(data, null, 2);
@@ -398,3 +458,5 @@ static string GetLandingPageHtml() => """
 </body>
 </html>
 """;
+
+public partial class Program { }

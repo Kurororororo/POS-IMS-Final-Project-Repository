@@ -6,7 +6,7 @@ namespace QuickBite.Api.Data;
 
 public static class DbSeeder
 {
-    public static async Task SeedAsync(IServiceProvider serviceProvider)
+    public static async Task SeedAsync(IServiceProvider serviceProvider, bool isDevelopment = true)
     {
         using var scope = serviceProvider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -22,61 +22,100 @@ public static class DbSeeder
             }
         }
 
-        // 2. Seed One Manager and One Cashier Account
-        var seedUsers = new[]
+        // 2. Seed One Manager and One Cashier Account (Development Environments Only)
+        if (isDevelopment)
         {
-            new
+            var seedUsers = new[]
             {
-                Email = "manager@quickbite.internal",
-                Name = "Store Manager",
-                EmployeeCode = "MGR-001",
-                Role = UserRoles.Manager,
-                TerminalLocation = "Store #842 - Managerial Console",
-                Password = "Password123!"
-            },
-            new
-            {
-                Email = "cashier@quickbite.internal",
-                Name = "Cashier Operator",
-                EmployeeCode = "CSH-001",
-                Role = UserRoles.Cashier,
-                TerminalLocation = "Store #842 - Register 04 (Front Counter)",
-                Password = "Password123!"
-            }
-        };
-
-        foreach (var seed in seedUsers)
-        {
-            var user = await userManager.FindByEmailAsync(seed.Email)
-                       ?? await userManager.FindByNameAsync(seed.Email);
-
-            if (user == null)
-            {
-                user = new ApplicationUser
+                new
                 {
-                    UserName = seed.Email,
-                    Email = seed.Email,
-                    Name = seed.Name,
-                    EmployeeCode = seed.EmployeeCode,
-                    TerminalLocation = seed.TerminalLocation,
-                    IsActive = true,
-                    EmailConfirmed = true,
-                    CreatedAt = DateTime.UtcNow
-                };
-
-                var result = await userManager.CreateAsync(user, seed.Password);
-                if (result.Succeeded)
+                    Email = "manager@quickbite.internal",
+                    Name = "Store Manager",
+                    EmployeeCode = "MGR-001",
+                    Role = UserRoles.Manager,
+                    TerminalLocation = "Store #842 - Managerial Console",
+                    Password = "Password123!"
+                },
+                new
                 {
-                    await userManager.AddToRoleAsync(user, seed.Role);
+                    Email = "cashier@quickbite.internal",
+                    Name = "Cashier Operator",
+                    EmployeeCode = "CSH-001",
+                    Role = UserRoles.Cashier,
+                    TerminalLocation = "Store #842 - Register 04 (Front Counter)",
+                    Password = "Password123!"
+                }
+            };
+
+            foreach (var seed in seedUsers)
+            {
+                var user = await userManager.FindByEmailAsync(seed.Email)
+                           ?? await userManager.FindByNameAsync(seed.Email);
+
+                if (user == null)
+                {
+                    user = new ApplicationUser
+                    {
+                        UserName = seed.Email,
+                        Email = seed.Email,
+                        Name = seed.Name,
+                        EmployeeCode = seed.EmployeeCode,
+                        TerminalLocation = seed.TerminalLocation,
+                        IsActive = true,
+                        EmailConfirmed = true,
+                        CreatedAt = DateTime.UtcNow
+                    };
+
+                    var result = await userManager.CreateAsync(user, seed.Password);
+                    if (result.Succeeded)
+                    {
+                        await userManager.AddToRoleAsync(user, seed.Role);
+                    }
+                }
+                else
+                {
+                    // Ensure proper role assignment
+                    var userRoles = await userManager.GetRolesAsync(user);
+                    if (!userRoles.Contains(seed.Role))
+                    {
+                        await userManager.AddToRoleAsync(user, seed.Role);
+                    }
                 }
             }
-            else
+        }
+        else
+        {
+            // Production Bootstrap: Create initial manager ONLY IF no manager exists yet
+            var existingManagers = await userManager.GetUsersInRoleAsync(UserRoles.Manager);
+            if (!existingManagers.Any())
             {
-                // Ensure proper role assignment
-                var userRoles = await userManager.GetRolesAsync(user);
-                if (!userRoles.Contains(seed.Role))
+                var bootstrapEmail = Environment.GetEnvironmentVariable("BOOTSTRAP_MANAGER_EMAIL")?.Trim();
+                var bootstrapPassword = Environment.GetEnvironmentVariable("BOOTSTRAP_MANAGER_PASSWORD");
+
+                // Silently skip if variables are missing or password fails basic strength checks
+                if (!string.IsNullOrWhiteSpace(bootstrapEmail) &&
+                    bootstrapEmail.Contains('@') &&
+                    !string.IsNullOrWhiteSpace(bootstrapPassword) &&
+                    bootstrapPassword.Length >= 8 &&
+                    bootstrapPassword.Any(char.IsDigit))
                 {
-                    await userManager.AddToRoleAsync(user, seed.Role);
+                    var manager = new ApplicationUser
+                    {
+                        UserName = bootstrapEmail,
+                        Email = bootstrapEmail,
+                        Name = "Initial Manager",
+                        EmployeeCode = "MGR-PROD-001",
+                        TerminalLocation = "Manager Console",
+                        IsActive = true,
+                        EmailConfirmed = true,
+                        CreatedAt = DateTime.UtcNow
+                    };
+
+                    var result = await userManager.CreateAsync(manager, bootstrapPassword);
+                    if (result.Succeeded)
+                    {
+                        await userManager.AddToRoleAsync(manager, UserRoles.Manager);
+                    }
                 }
             }
         }

@@ -11,6 +11,8 @@ bin/
 obj/
 **/bin/
 **/obj/
+[Tt]est[Rr]esults/
+**/[Tt]est[Rr]esults/
 
 # Database files
 *.db
