@@ -49,7 +49,7 @@ class ApiClient {
 
       return await response.json();
     } catch (err) {
-      if (mockFallback) {
+      if (import.meta.env.DEV && mockFallback) {
         console.info(`[QuickBite API] Backend at ${API_BASE_URL} not reached (${err.message}). Using fallback.`);
         return typeof mockFallback === 'function' ? mockFallback() : mockFallback;
       }

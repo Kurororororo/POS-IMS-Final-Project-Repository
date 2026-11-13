@@ -83,6 +83,42 @@ public static class DbSeeder
                 }
             }
         }
+        else
+        {
+            // Production Bootstrap: Create initial manager ONLY IF no manager exists yet
+            var existingManagers = await userManager.GetUsersInRoleAsync(UserRoles.Manager);
+            if (!existingManagers.Any())
+            {
+                var bootstrapEmail = Environment.GetEnvironmentVariable("BOOTSTRAP_MANAGER_EMAIL")?.Trim();
+                var bootstrapPassword = Environment.GetEnvironmentVariable("BOOTSTRAP_MANAGER_PASSWORD");
+
+                // Silently skip if variables are missing or password fails basic strength checks
+                if (!string.IsNullOrWhiteSpace(bootstrapEmail) &&
+                    bootstrapEmail.Contains('@') &&
+                    !string.IsNullOrWhiteSpace(bootstrapPassword) &&
+                    bootstrapPassword.Length >= 8 &&
+                    bootstrapPassword.Any(char.IsDigit))
+                {
+                    var manager = new ApplicationUser
+                    {
+                        UserName = bootstrapEmail,
+                        Email = bootstrapEmail,
+                        Name = "Initial Manager",
+                        EmployeeCode = "MGR-PROD-001",
+                        TerminalLocation = "Manager Console",
+                        IsActive = true,
+                        EmailConfirmed = true,
+                        CreatedAt = DateTime.UtcNow
+                    };
+
+                    var result = await userManager.CreateAsync(manager, bootstrapPassword);
+                    if (result.Succeeded)
+                    {
+                        await userManager.AddToRoleAsync(manager, UserRoles.Manager);
+                    }
+                }
+            }
+        }
 
         // 3. Seed Menu Items (3 Set Meals, 3 Sides, 3 Beverages) + Starting Stock & Reorder Par
         if (!await context.MenuItems.AnyAsync())

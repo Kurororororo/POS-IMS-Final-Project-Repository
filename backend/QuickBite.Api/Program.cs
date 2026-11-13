@@ -186,13 +186,16 @@ if (args.Contains("--reset-blank-slate"))
 // 7. Ensure Relational Database and Seed Initial Roles & Users
 await DbSeeder.SeedAsync(app.Services, app.Environment.IsDevelopment());
 
-// 8. Swagger Middleware (Accessible at /swagger)
-app.UseSwagger();
-app.UseSwaggerUI(c =>
+// 8. Swagger Middleware (Accessible at /swagger in Development only)
+if (app.Environment.IsDevelopment())
 {
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", "QuickBite POS-IMS API v1");
-    c.RoutePrefix = "swagger";
-});
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "QuickBite POS-IMS API v1");
+        c.RoutePrefix = "swagger";
+    });
+}
 
 app.UseCors("AllowFrontend");
 app.UseAuthentication();
