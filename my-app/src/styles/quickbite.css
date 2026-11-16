@@ -241,3 +241,26 @@
   color: var(--qb-danger);
   border-color: var(--qb-danger);
 }
+
+/* POS Terminal Menu Grid & Responsive Layout */
+.qb-menu-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 1100px) {
+  .qb-menu-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .qb-menu-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .qb-pos-main {
+    flex-direction: column !important;
+  }
+}

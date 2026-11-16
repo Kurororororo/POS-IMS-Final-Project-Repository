@@ -151,7 +151,7 @@ export default function POSTerminal({
       />
 
       {/* Main Terminal Workspace Split */}
-      <main style={{
+      <main className="qb-pos-main" style={{
         display: 'flex',
         flex: 1,
         padding: '16px 20px',

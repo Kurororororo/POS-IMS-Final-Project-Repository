@@ -85,9 +85,8 @@ export default function MenuCatalog({
       </div>
 
       {/* Grid of Meal Cards */}
-      <div style={{
+      <div className="qb-menu-grid" style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(3, 1fr)',
         gap: '12px',
         overflowY: 'auto'
       }}>
@@ -95,7 +94,7 @@ export default function MenuCatalog({
           <MealCard key={meal.id} meal={meal} onAdd={onAddMeal} />
         ))}
         {filteredMeals.length === 0 && (
-          <div style={{ gridColumn: 'span 3', padding: '40px', textAlign: 'center', color: '#64748b' }}>
+          <div style={{ gridColumn: '1 / -1', padding: '40px', textAlign: 'center', color: '#64748b' }}>
             No menu items found.
           </div>
         )}
