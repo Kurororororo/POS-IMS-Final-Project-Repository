@@ -56,15 +56,14 @@ export default function Header({
                 color: currentView === 'POS' ? '#ffffff' : '#000000',
                 border: 'none',
                 borderRight: '1.5px solid #000000',
-                padding: '6px 12px',
-                fontSize: '11px',
-                fontWeight: '900',
+                padding: '6px 14px',
+                fontSize: '12px',
+                fontWeight: '700',
                 cursor: 'pointer',
-                letterSpacing: '0.5px',
-                textTransform: 'uppercase'
+                letterSpacing: '0.2px'
               }}
             >
-              POS TERMINAL
+              POS Terminal
             </button>
             <button
               type="button"
@@ -74,15 +73,14 @@ export default function Header({
                 color: currentView === 'INVENTORY' ? '#ffffff' : '#000000',
                 border: 'none',
                 borderRight: '1.5px solid #000000',
-                padding: '6px 12px',
-                fontSize: '11px',
-                fontWeight: '900',
+                padding: '6px 14px',
+                fontSize: '12px',
+                fontWeight: '700',
                 cursor: 'pointer',
-                letterSpacing: '0.5px',
-                textTransform: 'uppercase'
+                letterSpacing: '0.2px'
               }}
             >
-              INVENTORY &amp; MENU
+              Inventory &amp; Menu
             </button>
             <button
               type="button"
@@ -91,15 +89,14 @@ export default function Header({
                 backgroundColor: currentView === 'REPORTS' ? '#2563eb' : '#ffffff',
                 color: currentView === 'REPORTS' ? '#ffffff' : '#000000',
                 border: 'none',
-                padding: '6px 12px',
-                fontSize: '11px',
-                fontWeight: '900',
+                padding: '6px 14px',
+                fontSize: '12px',
+                fontWeight: '700',
                 cursor: 'pointer',
-                letterSpacing: '0.5px',
-                textTransform: 'uppercase'
+                letterSpacing: '0.2px'
               }}
             >
-              REPORTS
+              Reports
             </button>
           </nav>
         )}
@@ -110,7 +107,7 @@ export default function Header({
           {manager && (
             <div className="qb-user-shift">
               <div className="qb-user-name">
-                {manager.name} [MANAGER]
+                {manager.name} (Manager)
               </div>
               <div className="qb-shift-timer">Shift: {manager.shift || 'Active Session'}</div>
             </div>
@@ -119,7 +116,7 @@ export default function Header({
           {showCashier && cashier && (
             <div className="qb-user-shift">
               <div className="qb-user-name">
-                {cashier.name} [CASHIER]
+                {cashier.name} (Cashier)
               </div>
               <div className="qb-shift-timer">Shift: {cashier.shift || 'Active Session'}</div>
             </div>
@@ -132,7 +129,7 @@ export default function Header({
               onClick={handleOpenSwitchModal}
               title="Sign out or switch terminal operator"
             >
-              SWITCH USER
+              Switch User
             </button>
           )}
         </div>

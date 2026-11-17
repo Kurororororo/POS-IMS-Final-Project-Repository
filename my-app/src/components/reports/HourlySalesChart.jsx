@@ -34,21 +34,21 @@ export default function HourlySalesChart({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
         <div>
           <h2 style={{ fontSize: '15px', fontWeight: '900', margin: '0 0 4px 0', textTransform: 'uppercase' }}>
-            HOURLY SALES VOLUME
+            Hourly Sales Volume
           </h2>
           <div style={{ fontSize: '10px', color: '#64748b', fontWeight: '800' }}>
-            OPERATING WINDOW · 11:00 AM – 09:00 PM
+            Operating Window · 11:00 AM – 09:00 PM
           </div>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', fontSize: '10px', fontWeight: '800' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <span style={{ width: '10px', height: '10px', backgroundColor: '#2563eb' }} />
-            <span>GROSS VOLUME (₱)</span>
+            <span>Gross Volume (₱)</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <span style={{ width: '12px', height: '2px', backgroundColor: '#94a3b8' }} />
-            <span>TARGET LINE</span>
+            <span>Target Line</span>
           </div>
         </div>
       </div>
@@ -135,9 +135,9 @@ export default function HourlySalesChart({
         fontWeight: '800',
         fontFamily: 'var(--qb-mono)'
       }}>
-        <span>MIN: ₱{Math.min(...data.map(d => d.volume || 0)).toFixed(2)}</span>
-        <span>AVG: ₱{(totalVolume > 0 ? (totalVolume / data.length) : 0).toFixed(2)} / HR</span>
-        <span>MAX: ₱{Math.max(...data.map(d => d.volume || 0)).toFixed(2)}</span>
+        <span>Min: ₱{Math.min(...data.map(d => d.volume || 0)).toFixed(2)}</span>
+        <span>Avg: ₱{(totalVolume > 0 ? (totalVolume / data.length) : 0).toFixed(2)} / HR</span>
+        <span>Max: ₱{Math.max(...data.map(d => d.volume || 0)).toFixed(2)}</span>
       </div>
     </div>
   );

@@ -11,7 +11,7 @@ export default function CashTender({
   isProcessing = false
 }) {
   const tenderShortcuts = [
-    { label: `EXACT ₱${totalDue.toFixed(2)}`, value: totalDue },
+    { label: `Exact ₱${totalDue.toFixed(2)}`, value: totalDue },
     { label: '₱500', value: 500.00 },
     { label: '₱1000', value: 1000.00 },
     { label: '₱1500', value: 1500.00 },
@@ -43,18 +43,18 @@ export default function CashTender({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%' }}>
       {/* Tender Shortcuts Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontSize: '11px', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-          CASH TENDER SHORTCUTS
+        <span style={{ fontSize: '12px', fontWeight: '800', letterSpacing: '0.2px' }}>
+          Cash Tender Shortcuts
         </span>
         <span style={{
           backgroundColor: '#2563eb',
           color: '#ffffff',
-          fontSize: '9px',
-          fontWeight: '800',
+          fontSize: '10px',
+          fontWeight: '700',
           padding: '2px 6px',
-          letterSpacing: '0.5px'
+          letterSpacing: '0.2px'
         }}>
-          EXACT CASH SUPPORT
+          Exact Cash
         </span>
       </div>
 
@@ -88,8 +88,8 @@ export default function CashTender({
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
           {/* Cash Tendered Box */}
           <div style={{ border: '1.5px solid #000000', padding: '8px 10px' }}>
-            <div style={{ fontSize: '9px', fontWeight: '800', color: '#64748b', textTransform: 'uppercase' }}>
-              CASH TENDERED
+            <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748b' }}>
+              Cash Tendered
             </div>
             <div style={{
               fontSize: '24px',
@@ -104,8 +104,8 @@ export default function CashTender({
 
           {/* Change Due Box */}
           <div style={{ border: '1.5px solid #000000', padding: '8px 10px' }}>
-            <div style={{ fontSize: '9px', fontWeight: '800', color: '#64748b', textTransform: 'uppercase' }}>
-              CHANGE DUE:
+            <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748b' }}>
+              Change Due:
             </div>
             <div style={{
               fontSize: '24px',
@@ -135,19 +135,18 @@ export default function CashTender({
           border: 'none',
           padding: '14px',
           fontSize: '14px',
-          fontWeight: '900',
-          letterSpacing: '0.5px',
+          fontWeight: '800',
+          letterSpacing: '0.3px',
           cursor: !isTenderSufficient || isProcessing ? 'not-allowed' : 'pointer',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           gap: '8px',
-          textTransform: 'uppercase',
           width: '100%'
         }}
       >
         <span>💵</span>
-        <span>{isProcessing ? 'PROCESSING...' : 'ACCEPT CASH & COMPLETE ORDER'}</span>
+        <span>{isProcessing ? 'Processing...' : 'Accept Cash & Complete Order'}</span>
       </button>
 
       {/* Bottom Secondary Actions */}
@@ -159,18 +158,17 @@ export default function CashTender({
             border: '1.5px solid #000000',
             backgroundColor: '#ffffff',
             padding: '10px',
-            fontSize: '11px',
-            fontWeight: '900',
+            fontSize: '12px',
+            fontWeight: '700',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '6px',
-            textTransform: 'uppercase'
+            gap: '6px'
           }}
         >
           <span>🖨</span>
-          <span>PRINT RECEIPT</span>
+          <span>Print Receipt</span>
         </button>
 
         <button
@@ -180,18 +178,17 @@ export default function CashTender({
             border: '1.5px solid #000000',
             backgroundColor: '#ffffff',
             padding: '10px',
-            fontSize: '11px',
-            fontWeight: '900',
+            fontSize: '12px',
+            fontWeight: '700',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '6px',
-            textTransform: 'uppercase'
+            gap: '6px'
           }}
         >
           <span>✕</span>
-          <span>[X] VOID / CANCEL ORDER</span>
+          <span>Void Order</span>
         </button>
       </div>
     </div>

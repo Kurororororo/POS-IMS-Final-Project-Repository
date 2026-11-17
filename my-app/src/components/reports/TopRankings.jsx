@@ -20,14 +20,14 @@ export default function TopRankings({
       }}>
         <div>
           <h2 style={{ fontSize: '15px', fontWeight: '900', margin: '0 0 2px 0', textTransform: 'uppercase' }}>
-            TOP-SELLING SET MEALS RANKING
+            Top-Selling Set Meals Ranking
           </h2>
           <div style={{ fontSize: '10px', color: '#64748b', fontWeight: '800' }}>
-            RANKED BY VOLUME PERFORMANCE FOR ACTIVE SHIFT RECONCILIATION
+            Ranked by Volume Performance for Active Shift Reconciliation
           </div>
         </div>
         <span style={{ fontSize: '10px', fontWeight: '800', color: '#64748b', textTransform: 'uppercase' }}>
-          ITEMS TRACKED: {rankings.length} CATEGORIES
+          Items Tracked: {rankings.length} Categories
         </span>
       </div>
 
@@ -47,7 +47,7 @@ export default function TopRankings({
           {rankings.length === 0 ? (
             <tr>
               <td colSpan={6} style={{ padding: '24px', textAlign: 'center', color: '#64748b', fontSize: '11px', fontWeight: '700' }}>
-                NO SALES ORDERS RECORDED YET · WAITING FOR DATABASE TRANSACTIONS
+                No sales orders recorded yet · Waiting for database transactions
               </td>
             </tr>
           ) : (
@@ -118,7 +118,7 @@ export default function TopRankings({
         fontFamily: 'var(--qb-mono)',
         letterSpacing: '0.5px'
       }}>
-        <span>RANKED SETS TOTAL: {totalUnits}</span>
+        <span>Ranked Sets Total: {totalUnits}</span>
         <span>AVG ₱{avgPrice}</span>
         <span>₱{totalRev.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span>
         <span>{totalShare}% Total Rev</span>

@@ -5,7 +5,7 @@ export default function SwitchUserModal({
   isOpen = false,
   onConfirm = () => {},
   onCancel = () => {},
-  title = 'SWITCH USER',
+  title = 'Switch User',
   message = 'Are you sure you want to switch user?'
 }) {
   useEffect(() => {
@@ -71,10 +71,9 @@ export default function SwitchUserModal({
             id="switch-user-modal-title"
             style={{
               margin: 0,
-              fontSize: '13px',
-              fontWeight: '900',
-              textTransform: 'uppercase',
-              letterSpacing: '0.8px',
+              fontSize: '14px',
+              fontWeight: '800',
+              letterSpacing: '0.2px',
               color: '#000000'
             }}
           >

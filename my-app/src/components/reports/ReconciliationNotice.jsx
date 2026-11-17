@@ -33,7 +33,7 @@ export default function ReconciliationNotice({
 
         <div>
           <div style={{ fontSize: '11px', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-            SHIFT CASH RECONCILIATION NOTICE
+            Shift Cash Reconciliation Notice
           </div>
           <div style={{ fontSize: '11px', color: '#475569', marginTop: '2px' }}>
             {note}
@@ -44,7 +44,7 @@ export default function ReconciliationNotice({
       {/* Batch & Matched Status */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
         <div style={{ fontSize: '11px', fontWeight: '800', fontFamily: 'var(--qb-mono)' }}>
-          BATCH ID: {batchId}
+          Batch ID: {batchId}
         </div>
 
         <div style={{
@@ -56,7 +56,7 @@ export default function ReconciliationNotice({
           letterSpacing: '0.5px',
           fontFamily: 'var(--qb-mono)'
         }}>
-          EXPECTED DRAWER: ₱{matchedAmount.toLocaleString('en-PH', { minimumFractionDigits: 2 })}
+          Expectd Drawer: ₱{matchedAmount.toLocaleString('en-PH', { minimumFractionDigits: 2 })}
         </div>
       </div>
     </div>

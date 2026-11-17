@@ -183,19 +183,19 @@ export default function MenuManagement({ onMenuChanged = () => {} }) {
           justifyContent: 'space-between',
           alignItems: 'center'
         }}>
-          <span style={{ fontSize: '13px', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-            + ADD NEW MENU ITEM // CATALOG CONFIGURATION
+          <span style={{ fontSize: '13px', fontWeight: '800', letterSpacing: '0.2px' }}>
+            + Add New Menu Item
           </span>
-          <span style={{ fontSize: '10px', fontWeight: '800', backgroundColor: '#2563eb', padding: '2px 8px' }}>
-            MANAGER ONLY
+          <span style={{ fontSize: '11px', fontWeight: '700', backgroundColor: '#2563eb', padding: '2px 8px' }}>
+            Manager Only
           </span>
         </div>
 
         <form onSubmit={handleCreate} style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr', gap: '14px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '10px', fontWeight: '800', textTransform: 'uppercase', marginBottom: '4px' }}>
-                ITEM NAME *
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
+                Item Name *
               </label>
               <input
                 type="text"
@@ -215,8 +215,8 @@ export default function MenuManagement({ onMenuChanged = () => {} }) {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '10px', fontWeight: '800', textTransform: 'uppercase', marginBottom: '4px' }}>
-                CATEGORY *
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
+                Category *
               </label>
               <select
                 value={newCategory}
@@ -237,8 +237,8 @@ export default function MenuManagement({ onMenuChanged = () => {} }) {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '10px', fontWeight: '800', textTransform: 'uppercase', marginBottom: '4px' }}>
-                PRICE (₱) *
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
+                Price (₱) *
               </label>
               <input
                 type="number"
@@ -260,8 +260,8 @@ export default function MenuManagement({ onMenuChanged = () => {} }) {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '10px', fontWeight: '800', textTransform: 'uppercase', marginBottom: '4px' }}>
-                STARTING STOCK
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
+                Starting Stock
               </label>
               <input
                 type="number"
@@ -280,8 +280,8 @@ export default function MenuManagement({ onMenuChanged = () => {} }) {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '10px', fontWeight: '800', textTransform: 'uppercase', marginBottom: '4px' }}>
-                REORDER PAR
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
+                Reorder Par
               </label>
               <input
                 type="number"
@@ -309,14 +309,13 @@ export default function MenuManagement({ onMenuChanged = () => {} }) {
                 color: '#ffffff',
                 border: 'none',
                 padding: '10px 24px',
-                fontSize: '12px',
-                fontWeight: '900',
-                letterSpacing: '0.5px',
-                cursor: isSubmitting ? 'wait' : 'pointer',
-                textTransform: 'uppercase'
+                fontSize: '13px',
+                fontWeight: '700',
+                letterSpacing: '0.2px',
+                cursor: isSubmitting ? 'wait' : 'pointer'
               }}
             >
-              {isSubmitting ? 'CREATING ITEM...' : '+ SAVE MENU ITEM TO DATABASE'}
+              {isSubmitting ? 'Creating...' : '+ Save Menu Item'}
             </button>
           </div>
         </form>
@@ -332,42 +331,42 @@ export default function MenuManagement({ onMenuChanged = () => {} }) {
           alignItems: 'center'
         }}>
           <div>
-            <h2 style={{ fontSize: '15px', fontWeight: '900', margin: '0 0 2px 0', textTransform: 'uppercase' }}>
-              REGISTERED MENU ITEMS CATALOG
+            <h2 style={{ fontSize: '15px', fontWeight: '800', margin: '0 0 2px 0' }}>
+              Menu Catalog
             </h2>
-            <div style={{ fontSize: '10px', color: '#64748b', fontWeight: '800' }}>
-              REAL-TIME SUPABASE POSTGRESQL MENU RECORDS
+            <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '600' }}>
+              Live menu records
             </div>
           </div>
-          <span style={{ fontSize: '11px', fontWeight: '800', fontFamily: 'var(--qb-mono)' }}>
-            TOTAL ITEMS: {items.length}
+          <span style={{ fontSize: '12px', fontWeight: '700', fontFamily: 'var(--qb-mono)' }}>
+            Total: {items.length}
           </span>
         </div>
 
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
           <thead>
-            <tr style={{ borderBottom: '1px solid #000000', fontSize: '10px', textTransform: 'uppercase', color: '#475569' }}>
-              <th style={{ padding: '8px 14px', fontWeight: '800', width: '50px' }}>ID</th>
-              <th style={{ padding: '8px 14px', fontWeight: '800' }}>NAME</th>
-              <th style={{ padding: '8px 14px', fontWeight: '800' }}>CATEGORY</th>
-              <th style={{ padding: '8px 14px', fontWeight: '800', textAlign: 'right' }}>PRICE</th>
-              <th style={{ padding: '8px 14px', fontWeight: '800', textAlign: 'center' }}>STOCK</th>
-              <th style={{ padding: '8px 14px', fontWeight: '800', textAlign: 'center' }}>PAR</th>
-              <th style={{ padding: '8px 14px', fontWeight: '800', textAlign: 'center' }}>STATUS</th>
-              <th style={{ padding: '8px 14px', fontWeight: '800', textAlign: 'right' }}>ACTIONS</th>
+            <tr style={{ borderBottom: '1px solid #000000', fontSize: '11px', color: '#475569' }}>
+              <th style={{ padding: '8px 14px', fontWeight: '700', width: '50px' }}>ID</th>
+              <th style={{ padding: '8px 14px', fontWeight: '700' }}>Name</th>
+              <th style={{ padding: '8px 14px', fontWeight: '700' }}>Category</th>
+              <th style={{ padding: '8px 14px', fontWeight: '700', textAlign: 'right' }}>Price</th>
+              <th style={{ padding: '8px 14px', fontWeight: '700', textAlign: 'center' }}>Stock</th>
+              <th style={{ padding: '8px 14px', fontWeight: '700', textAlign: 'center' }}>Par</th>
+              <th style={{ padding: '8px 14px', fontWeight: '700', textAlign: 'center' }}>Status</th>
+              <th style={{ padding: '8px 14px', fontWeight: '700', textAlign: 'right' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
             {isLoading ? (
               <tr>
-                <td colSpan={8} style={{ padding: '28px', textAlign: 'center', color: '#64748b', fontSize: '12px', fontWeight: '700' }}>
-                  LOADING CATALOG FROM SUPABASE...
+                <td colSpan={8} style={{ padding: '28px', textAlign: 'center', color: '#64748b', fontSize: '12px', fontWeight: '600' }}>
+                  Loading catalog...
                 </td>
               </tr>
             ) : items.length === 0 ? (
               <tr>
-                <td colSpan={8} style={{ padding: '28px', textAlign: 'center', color: '#64748b', fontSize: '12px', fontWeight: '700' }}>
-                  NO MENU ITEMS REGISTERED YET. ADD ONE ABOVE!
+                <td colSpan={8} style={{ padding: '28px', textAlign: 'center', color: '#64748b', fontSize: '12px', fontWeight: '600' }}>
+                  No menu items yet. Add one above.
                 </td>
               </tr>
             ) : (
@@ -408,7 +407,7 @@ export default function MenuManagement({ onMenuChanged = () => {} }) {
                       fontWeight: '800',
                       padding: '2px 6px'
                     }}>
-                      {item.isActive ? 'ACTIVE' : 'INACTIVE'}
+                      {item.isActive ? 'Active' : 'Inactive'}
                     </span>
                   </td>
                   <td style={{ padding: '10px 14px', textAlign: 'right' }}>
@@ -475,8 +474,8 @@ export default function MenuManagement({ onMenuChanged = () => {} }) {
             boxShadow: '0 8px 30px rgba(0,0,0,0.3)'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1.5px solid #000', paddingBottom: '10px' }}>
-              <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '900', textTransform: 'uppercase' }}>
-                EDIT MENU ITEM #{editingItem.id}
+              <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '800' }}>
+                Edit Menu Item #{editingItem.id}
               </h3>
               <button
                 type="button"

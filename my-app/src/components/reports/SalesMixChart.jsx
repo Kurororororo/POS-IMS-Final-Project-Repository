@@ -29,14 +29,14 @@ export default function SalesMixChart({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
           <h2 style={{ fontSize: '15px', fontWeight: '900', margin: '0 0 4px 0', textTransform: 'uppercase' }}>
-            SET-MEAL SALES MIX
+            Set-Meal Sales Mix
           </h2>
           <div style={{ fontSize: '10px', color: '#64748b', fontWeight: '800' }}>
-            SHARE BY TOTAL VOLUME SOLD
+            Share by Total Volume Sold
           </div>
         </div>
         <span style={{ fontSize: '10px', fontWeight: '800', color: '#64748b' }}>
-          {mixData.length} COMBOS
+          {mixData.length} Combos
         </span>
       </div>
 
@@ -67,7 +67,7 @@ export default function SalesMixChart({
               {totalUnits}
             </span>
             <span style={{ fontSize: '9px', fontWeight: '800', color: '#64748b' }}>
-              UNITS
+              Units
             </span>
           </div>
         </div>

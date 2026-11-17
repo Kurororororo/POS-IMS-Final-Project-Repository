@@ -38,25 +38,25 @@ export default function StockInForm({
         color: '#ffffff',
         padding: '10px 14px'
       }}>
-        <span style={{ fontSize: '12px', fontWeight: '900', textTransform: 'uppercase' }}>
-          + QUICK STOCK IN INTAKE
+        <span style={{ fontSize: '13px', fontWeight: '800' }}>
+          + Stock In Intake
         </span>
         <span style={{
           backgroundColor: '#ffffff',
           color: '#2563eb',
-          fontSize: '9px',
-          fontWeight: '900',
+          fontSize: '10px',
+          fontWeight: '700',
           padding: '2px 6px'
         }}>
-          ACTION: +IN
+          +Stock
         </span>
       </div>
 
       <form onSubmit={handleSubmit} style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
         {/* Target Meal Dropdown */}
         <div>
-          <label style={{ display: 'block', fontSize: '10px', fontWeight: '800', textTransform: 'uppercase', marginBottom: '4px' }}>
-            SELECT TARGET SET MEAL
+          <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
+            Select Menu Item
           </label>
           <select
             value={selectedMeal}
@@ -81,8 +81,8 @@ export default function StockInForm({
         {/* Quantity & Batch Tag */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
           <div>
-            <label style={{ display: 'block', fontSize: '10px', fontWeight: '800', textTransform: 'uppercase', marginBottom: '4px' }}>
-              QUANTITY RECEIVED
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
+              Quantity Received
             </label>
             <input
               type="number"
@@ -102,8 +102,8 @@ export default function StockInForm({
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: '10px', fontWeight: '800', textTransform: 'uppercase', marginBottom: '4px' }}>
-              BATCH / PREP TAG
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
+              Batch / Prep Tag
             </label>
             <input
               type="text"
@@ -124,8 +124,8 @@ export default function StockInForm({
 
         {/* Receiving Notes / Operator */}
         <div>
-          <label style={{ display: 'block', fontSize: '10px', fontWeight: '800', textTransform: 'uppercase', marginBottom: '4px' }}>
-            RECEIVING NOTES / OPERATOR
+          <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
+            Receiving Notes
           </label>
           <input
             type="text"
@@ -151,19 +151,18 @@ export default function StockInForm({
             color: '#ffffff',
             border: 'none',
             padding: '12px',
-            fontSize: '12px',
-            fontWeight: '900',
-            letterSpacing: '0.5px',
+            fontSize: '13px',
+            fontWeight: '700',
+            letterSpacing: '0.2px',
             cursor: isSubmitting ? 'wait' : 'pointer',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '6px',
-            textTransform: 'uppercase'
+            gap: '6px'
           }}
         >
           <span>📥</span>
-          <span>{isSubmitting ? 'RECORDING...' : 'RECORD STOCK IN'}</span>
+          <span>{isSubmitting ? 'Recording...' : 'Record Stock In'}</span>
         </button>
       </form>
     </div>

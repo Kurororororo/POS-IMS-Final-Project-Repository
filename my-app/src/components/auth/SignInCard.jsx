@@ -83,10 +83,9 @@ export default function SignInCard({
         letterSpacing: '-0.5px',
         margin: '0 0 10px 0',
         color: '#000000',
-        textTransform: 'uppercase',
         lineHeight: 1.2
       }}>
-        SIGN IN TO QUICKBITE
+        Sign in to QuickBite
       </h1>
 
       {/* Subtitle */}
@@ -123,14 +122,13 @@ export default function SignInCard({
         <div>
           <label style={{
             display: 'block',
-            fontSize: '11px',
-            fontWeight: '800',
-            textTransform: 'uppercase',
-            letterSpacing: '0.5px',
+            fontSize: '12px',
+            fontWeight: '700',
+            letterSpacing: '0.2px',
             marginBottom: '8px',
             color: '#000000'
           }}>
-            EMAIL OR STAFF USERNAME
+            Email or Staff Username
           </label>
           <div style={{
             display: 'flex',
@@ -169,13 +167,12 @@ export default function SignInCard({
             marginBottom: '8px'
           }}>
             <label style={{
-              fontSize: '11px',
-              fontWeight: '800',
-              textTransform: 'uppercase',
-              letterSpacing: '0.5px',
+              fontSize: '12px',
+              fontWeight: '700',
+              letterSpacing: '0.2px',
               color: '#000000'
             }}>
-              PASSWORD
+              Password
             </label>
             <button
               type="button"
@@ -184,15 +181,14 @@ export default function SignInCard({
                 background: 'none',
                 border: 'none',
                 color: '#2563eb',
-                fontSize: '11px',
-                fontWeight: '800',
+                fontSize: '12px',
+                fontWeight: '700',
                 cursor: 'pointer',
-                textTransform: 'uppercase',
-                letterSpacing: '0.5px',
+                letterSpacing: '0.2px',
                 padding: 0
               }}
             >
-              FORGOT PASSWORD?
+              Forgot password?
             </button>
           </div>
 
@@ -270,13 +266,12 @@ export default function SignInCard({
               style={{ position: 'absolute', opacity: 0, width: 0, height: 0, pointerEvents: 'none' }}
             />
             <span style={{
-              fontSize: '11px',
-              fontWeight: '900',
-              textTransform: 'uppercase',
-              letterSpacing: '0.5px',
+              fontSize: '12px',
+              fontWeight: '700',
+              letterSpacing: '0.2px',
               color: '#000000'
             }}>
-              REMEMBER THIS WORKSTATION
+              Remember this workstation
             </span>
           </label>
         </div>
@@ -292,14 +287,13 @@ export default function SignInCard({
             border: 'none',
             padding: '14px 20px',
             fontSize: '14px',
-            fontWeight: '800',
-            letterSpacing: '0.6px',
+            fontWeight: '700',
+            letterSpacing: '0.3px',
             cursor: isLoading ? 'wait' : 'pointer',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             gap: '10px',
-            textTransform: 'uppercase',
             transition: 'background-color 0.15s ease'
           }}
           onMouseEnter={(e) => {
@@ -310,7 +304,7 @@ export default function SignInCard({
           }}
         >
           <SignInArrowIcon />
-          <span>{isLoading ? 'VERIFYING CREDENTIALS...' : 'SIGN IN TO DASHBOARD'}</span>
+          <span>{isLoading ? 'Verifying credentials...' : 'Sign In to Dashboard'}</span>
         </button>
       </form>
     </div>

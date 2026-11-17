@@ -125,9 +125,9 @@ export default function StockControl({
   return (
     <div className="qb-app-container" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header
-        terminalName="INVENTORY &amp; MENU CONSOLE"
-        terminalMode="STOCK MATRIX // INTAKE, WASTE &amp; CATALOG MANAGEMENT"
-        manager={{ name: currentUser?.name || 'Store Manager', role: 'MANAGER', shift: 'Active Session' }}
+        terminalName="Inventory & Menu"
+        terminalMode="Stock & Catalog Management"
+        manager={{ name: currentUser?.name || 'Store Manager', role: 'Manager', shift: 'Active Session' }}
         showCashier={false}
         showSwitchUser={true}
         onSwitchUser={onSwitchUser}
@@ -169,13 +169,12 @@ export default function StockControl({
               fontWeight: '900',
               letterSpacing: '-0.5px',
               margin: 0,
-              color: '#000000',
-              textTransform: 'uppercase'
+              color: '#000000'
             }}>
-              INVENTORY &amp; MENU CONTROL
+              Inventory &amp; Menu Control
             </h1>
-            <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '800', marginTop: '2px' }}>
-              OPERATOR ROLE: MANAGER (FULL PRIVILEGES)
+            <div style={{ fontSize: '12px', color: '#64748b', fontWeight: '600', marginTop: '2px' }}>
+              Operator: Store Manager
             </div>
           </div>
 
@@ -191,14 +190,13 @@ export default function StockControl({
                   border: 'none',
                   borderRight: '1.5px solid #000000',
                   padding: '8px 14px',
-                  fontSize: '11px',
-                  fontWeight: '800',
-                  letterSpacing: '0.5px',
-                  cursor: 'pointer',
-                  textTransform: 'uppercase'
+                  fontSize: '12px',
+                  fontWeight: '700',
+                  letterSpacing: '0.2px',
+                  cursor: 'pointer'
                 }}
               >
-                STOCK MATRIX &amp; LOGS
+                Stock Matrix &amp; Logs
               </button>
               <button
                 type="button"
@@ -208,14 +206,13 @@ export default function StockControl({
                   color: activeTab === 'MENU_MANAGEMENT' ? '#ffffff' : '#000000',
                   border: 'none',
                   padding: '8px 14px',
-                  fontSize: '11px',
-                  fontWeight: '800',
-                  letterSpacing: '0.5px',
-                  cursor: 'pointer',
-                  textTransform: 'uppercase'
+                  fontSize: '12px',
+                  fontWeight: '700',
+                  letterSpacing: '0.2px',
+                  cursor: 'pointer'
                 }}
               >
-                + MENU ITEMS (ADD/EDIT/DELETE)
+                + Manage Menu Items
               </button>
             </div>
 
@@ -227,17 +224,16 @@ export default function StockControl({
                 color: '#000000',
                 border: '1.5px solid #000000',
                 padding: '8px 14px',
-                fontSize: '11px',
-                fontWeight: '900',
+                fontSize: '12px',
+                fontWeight: '700',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '6px',
-                textTransform: 'uppercase'
+                gap: '6px'
               }}
             >
               <span>📥</span>
-              <span>EXPORT LEDGER</span>
+              <span>Export Ledger</span>
             </button>
           </div>
         </div>
@@ -247,27 +243,27 @@ export default function StockControl({
             {/* 4 Metric Cards */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '14px' }}>
               <MetricCard
-                title="TOTAL MENU SKUS"
+                title="Total Menu SKUs"
                 value={String(summary.totalSkus).padStart(2, '0')}
-                subtitle="ACTIVE INVENTORY ITEMS"
+                subtitle="Active inventory items"
                 icon="🍔"
               />
               <MetricCard
-                title="ADEQUATE STOCK"
+                title="Adequate Stock"
                 value={String(summary.adequate).padStart(2, '0')}
-                subtitle="ABOVE PAR BUFFER"
+                subtitle="Above par buffer"
                 icon="☑"
               />
               <MetricCard
-                title="LOW WARNING"
+                title="Low Warning"
                 value={String(summary.lowWarning).padStart(2, '0')}
-                subtitle="NEAR REORDER PAR"
+                subtitle="Near reorder par"
                 icon="⚠"
               />
               <MetricCard
-                title="CRITICAL LOW"
+                title="Critical Low"
                 value={String(summary.criticalLow).padStart(2, '0')}
-                subtitle="REQUIRES IMMEDIATE INTAKE"
+                subtitle="Requires immediate intake"
                 icon="❗"
               />
             </div>
@@ -300,12 +296,12 @@ export default function StockControl({
         borderTop: '1px solid #000000',
         display: 'flex',
         justifyContent: 'space-between',
-        fontSize: '10px',
-        fontWeight: '800',
-        letterSpacing: '0.5px'
+        fontSize: '11px',
+        fontWeight: '600',
+        letterSpacing: '0.2px'
       }}>
-        <span>QUICKBITE OS · CONNECTED TO SUPABASE POSTGRESQL</span>
-        <span>© QUICKBITE OS. ALL RIGHTS RESERVED.</span>
+        <span>QuickBite · Connected to Supabase PostgreSQL</span>
+        <span>© QuickBite. All rights reserved.</span>
       </footer>
     </div>
   );

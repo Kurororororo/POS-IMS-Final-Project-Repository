@@ -41,8 +41,8 @@ export default function ReportsDashboard({
   return (
     <div className="qb-app-container" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header
-        terminalName="MANAGERIAL CONSOLE"
-        terminalMode="ANALYTICS // SALES PERFORMANCE"
+        terminalName="Managerial Console"
+        terminalMode="Analytics // Sales Performance"
         manager={{ name: currentUser?.name || 'Manager', role: currentUser?.role || 'Manager', shift: 'Active Session' }}
         showCashier={false}
         showSwitchUser={true}
@@ -115,7 +115,7 @@ export default function ReportsDashboard({
               }}
             >
               <span>🖨</span>
-              <span>{isPrinting ? 'PRINTING...' : 'PRINT SUMMARY'}</span>
+              <span>{isPrinting ? 'Printing...' : 'Print Summary'}</span>
             </button>
           </div>
         </div>
@@ -123,27 +123,27 @@ export default function ReportsDashboard({
         {/* 4 Metric Cards */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '14px' }}>
           <MetricCard
-            title="TOTAL SALES"
+            title="Total Sales"
             value={kpis.totalSales}
             subtitle="Daily Gross Shift Volume"
             icon="💵"
             isCurrency={true}
           />
           <MetricCard
-            title="TOTAL ORDERS COMPLETED"
+            title="Total Orders Completed"
             value={`${kpis.totalOrdersCompleted} Orders`}
             subtitle="100% Finalized (0 Pending)"
             icon="☑"
           />
           <MetricCard
-            title="AVERAGE ORDER VALUE"
+            title="Average Order Value"
             value={kpis.averageOrderValue}
             subtitle="Per Completed Transaction"
             icon="⊞"
             isCurrency={true}
           />
           <MetricCard
-            title="CASH COLLECTED"
+            title="Cash Collected"
             value={kpis.cashCollected}
             subtitle="Physical Drawer Reconciled"
             icon="🏦"

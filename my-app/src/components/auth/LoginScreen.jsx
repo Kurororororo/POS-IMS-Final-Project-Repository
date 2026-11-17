@@ -35,7 +35,7 @@ export default function LoginScreen({ onLoginSuccess = () => {} }) {
 
   const handleForgotPassword = () => {
     setModalContent({
-      title: 'OPERATOR CREDENTIAL RECOVERY',
+      title: 'Operator Credential Recovery',
       content: (
         <div>
           <p style={{ fontSize: '13px', lineHeight: 1.5, color: '#334155', marginBottom: '14px' }}>
@@ -114,7 +114,7 @@ export default function LoginScreen({ onLoginSuccess = () => {} }) {
             boxShadow: '0 8px 24px rgba(0,0,0,0.2)'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1.5px solid #000', paddingBottom: '8px' }}>
-              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '900', textTransform: 'uppercase' }}>
+              <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '800' }}>
                 {modalContent.title}
               </h3>
               <button
@@ -141,13 +141,12 @@ export default function LoginScreen({ onLoginSuccess = () => {} }) {
                   color: '#ffffff',
                   border: 'none',
                   padding: '8px 16px',
-                  fontWeight: '800',
-                  fontSize: '11px',
-                  cursor: 'pointer',
-                  textTransform: 'uppercase'
+                  fontWeight: '700',
+                  fontSize: '12px',
+                  cursor: 'pointer'
                 }}
               >
-                CLOSE
+                Close
               </button>
             </div>
           </div>

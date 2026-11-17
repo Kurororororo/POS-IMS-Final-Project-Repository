@@ -17,8 +17,8 @@ export default function MealCard({ meal = {}, onAdd = () => {} }) {
   };
 
   const mealPrice = Number(meal?.price ?? meal?.unitPrice ?? 0);
-  const comboCode = meal?.code || meal?.sku || (meal?.id ? `ITEM #${meal.id}` : 'ITEM');
-  const mealDescription = meal?.description || (meal?.category ? `${meal.category.toUpperCase()} SELECTION` : 'FRESH DAILY');
+  const comboCode = meal?.code || meal?.sku || (meal?.id ? `Item #${meal.id}` : 'Item');
+  const mealDescription = meal?.description || (meal?.category ? `${meal.category} selection` : 'Fresh daily');
 
   return (
     <div style={{
@@ -45,23 +45,22 @@ export default function MealCard({ meal = {}, onAdd = () => {} }) {
           <span style={{
             backgroundColor: '#2563eb',
             color: '#ffffff',
-            fontSize: '10px',
-            fontWeight: '800',
+            fontSize: '11px',
+            fontWeight: '700',
             padding: '3px 7px',
-            letterSpacing: '0.5px',
-            textTransform: 'uppercase'
+            letterSpacing: '0.2px'
           }}>
             {comboCode}
           </span>
           <span style={{
             border: '1px solid #000000',
-            fontSize: '10px',
-            fontWeight: '800',
+            fontSize: '11px',
+            fontWeight: '700',
             padding: '2px 6px',
             color: isOutOfStock ? '#dc2626' : (meal?.currentStock <= 10 ? '#d97706' : '#000000'),
             backgroundColor: isOutOfStock ? '#fef2f2' : '#ffffff'
           }}>
-            {isOutOfStock ? 'OUT OF STOCK' : `${meal?.currentStock ?? 0} LEFT`}
+            {isOutOfStock ? 'Out of stock' : `${meal?.currentStock ?? 0} left`}
           </span>
         </div>
 
@@ -100,13 +99,12 @@ export default function MealCard({ meal = {}, onAdd = () => {} }) {
               left: '6px',
               backgroundColor: 'rgba(220, 38, 38, 0.92)',
               color: '#ffffff',
-              fontSize: '9px',
-              fontWeight: '900',
+              fontSize: '11px',
+              fontWeight: '700',
               padding: '2px 6px',
-              letterSpacing: '0.5px',
-              textTransform: 'uppercase'
+              letterSpacing: '0.2px'
             }}>
-              UNAVAILABLE
+              Unavailable
             </div>
           )}
         </div>
@@ -114,8 +112,7 @@ export default function MealCard({ meal = {}, onAdd = () => {} }) {
         {/* Menu Item Name & Description */}
         <h3 style={{
           fontSize: '14px',
-          fontWeight: '900',
-          textTransform: 'uppercase',
+          fontWeight: '800',
           margin: '0 0 4px 0',
           lineHeight: '1.25',
           color: '#000000',
@@ -169,16 +166,15 @@ export default function MealCard({ meal = {}, onAdd = () => {} }) {
             border: 'none',
             padding: '8px 16px',
             fontSize: '12px',
-            fontWeight: '800',
+            fontWeight: '700',
             cursor: isOutOfStock ? 'not-allowed' : 'pointer',
-            letterSpacing: '0.5px',
-            textTransform: 'uppercase',
+            letterSpacing: '0.2px',
             display: 'flex',
             alignItems: 'center',
             gap: '4px'
           }}
         >
-          + ADD
+          + Add
         </button>
       </div>
     </div>

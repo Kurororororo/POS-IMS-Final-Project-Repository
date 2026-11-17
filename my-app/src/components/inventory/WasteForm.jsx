@@ -48,26 +48,26 @@ export default function WasteForm({
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <span>🗑</span>
-          <span style={{ fontSize: '12px', fontWeight: '900', textTransform: 'uppercase' }}>
-            WASTE & SPOILAGE REGISTRATION
+          <span style={{ fontSize: '13px', fontWeight: '800' }}>
+            Waste &amp; Spoilage
           </span>
         </div>
         <span style={{
           backgroundColor: '#ffffff',
           color: '#000000',
-          fontSize: '9px',
-          fontWeight: '900',
+          fontSize: '10px',
+          fontWeight: '700',
           padding: '2px 6px'
         }}>
-          ACTION: -OUT
+          -Waste
         </span>
       </div>
 
       <form onSubmit={handleSubmit} style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
         {/* Discarded Meal Dropdown */}
         <div>
-          <label style={{ display: 'block', fontSize: '10px', fontWeight: '800', textTransform: 'uppercase', marginBottom: '4px' }}>
-            SELECT DISCARDED SET MEAL
+          <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
+            Select Menu Item
           </label>
           <select
             value={selectedMeal}
@@ -92,8 +92,8 @@ export default function WasteForm({
         {/* Units Spoiled & Reason Code */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
           <div>
-            <label style={{ display: 'block', fontSize: '10px', fontWeight: '800', textTransform: 'uppercase', marginBottom: '4px' }}>
-              UNITS SPOILED / DAMAGED
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
+              Units Spoiled
             </label>
             <input
               type="number"
@@ -113,8 +113,8 @@ export default function WasteForm({
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: '10px', fontWeight: '800', textTransform: 'uppercase', marginBottom: '4px' }}>
-              REASON CODE
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
+              Reason
             </label>
             <select
               value={reasonCode}
@@ -139,8 +139,8 @@ export default function WasteForm({
 
         {/* Manager Attestation */}
         <div>
-          <label style={{ display: 'block', fontSize: '10px', fontWeight: '800', textTransform: 'uppercase', marginBottom: '4px' }}>
-            MANAGER ATTESTATION
+          <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
+            Manager Attestation
           </label>
           <input
             type="text"
@@ -167,19 +167,18 @@ export default function WasteForm({
             color: '#000000',
             border: '1.5px solid #000000',
             padding: '12px',
-            fontSize: '12px',
-            fontWeight: '900',
-            letterSpacing: '0.5px',
+            fontSize: '13px',
+            fontWeight: '700',
+            letterSpacing: '0.2px',
             cursor: isSubmitting ? 'wait' : 'pointer',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '6px',
-            textTransform: 'uppercase'
+            gap: '6px'
           }}
         >
           <span>✕</span>
-          <span>{isSubmitting ? 'RECORDING WASTE...' : '[X] LOG WASTE ENTRY'}</span>
+          <span>{isSubmitting ? 'Recording...' : 'Log Waste Entry'}</span>
         </button>
       </form>
     </div>

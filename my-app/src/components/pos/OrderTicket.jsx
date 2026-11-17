@@ -22,17 +22,17 @@ export default function OrderTicket({
         paddingBottom: '8px'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <h2 style={{ fontSize: '20px', fontWeight: '900', margin: 0, textTransform: 'uppercase' }}>
-            ORDER #{orderNumber}
+          <h2 style={{ fontSize: '20px', fontWeight: '900', margin: 0 }}>
+            Order #{orderNumber}
           </h2>
           <span style={{
             backgroundColor: '#2563eb',
             color: '#ffffff',
-            fontSize: '10px',
-            fontWeight: '800',
+            fontSize: '11px',
+            fontWeight: '700',
             padding: '2px 6px'
           }}>
-            ACTIVE
+            Active
           </span>
         </div>
       </div>
@@ -41,36 +41,36 @@ export default function OrderTicket({
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', margin: '8px 0 12px 0' }}>
         <button
           type="button"
-          onClick={() => onTypeChange('DINE IN')}
+          onClick={() => onTypeChange('Dine In')}
           style={{
             border: '1.5px solid #000000',
-            backgroundColor: orderType === 'DINE IN' ? '#2563eb' : '#ffffff',
-            color: orderType === 'DINE IN' ? '#ffffff' : '#000000',
+            backgroundColor: (orderType === 'DINE IN' || orderType === 'Dine In') ? '#2563eb' : '#ffffff',
+            color: (orderType === 'DINE IN' || orderType === 'Dine In') ? '#ffffff' : '#000000',
             padding: '8px',
-            fontWeight: '800',
+            fontWeight: '700',
             fontSize: '12px',
             cursor: 'pointer',
-            letterSpacing: '0.5px'
+            letterSpacing: '0.2px'
           }}
         >
-          {orderType === 'DINE IN' ? '[X] DINE IN' : '[ ] DINE IN'}
+          {(orderType === 'DINE IN' || orderType === 'Dine In') ? '[✓] Dine In' : '[ ] Dine In'}
         </button>
 
         <button
           type="button"
-          onClick={() => onTypeChange('TAKEAWAY')}
+          onClick={() => onTypeChange('Takeaway')}
           style={{
             border: '1.5px solid #000000',
-            backgroundColor: orderType === 'TAKEAWAY' ? '#2563eb' : '#ffffff',
-            color: orderType === 'TAKEAWAY' ? '#ffffff' : '#000000',
+            backgroundColor: (orderType === 'TAKEAWAY' || orderType === 'Takeaway') ? '#2563eb' : '#ffffff',
+            color: (orderType === 'TAKEAWAY' || orderType === 'Takeaway') ? '#ffffff' : '#000000',
             padding: '8px',
-            fontWeight: '800',
+            fontWeight: '700',
             fontSize: '12px',
             cursor: 'pointer',
-            letterSpacing: '0.5px'
+            letterSpacing: '0.2px'
           }}
         >
-          {orderType === 'TAKEAWAY' ? '[X] TAKEAWAY' : '[ ] TAKEAWAY'}
+          {(orderType === 'TAKEAWAY' || orderType === 'Takeaway') ? '[✓] Takeaway' : '[ ] Takeaway'}
         </button>
       </div>
 
@@ -87,7 +87,7 @@ export default function OrderTicket({
       }}>
         {items.length === 0 ? (
           <div style={{ padding: '24px', textAlign: 'center', color: '#94a3b8', fontSize: '12px' }}>
-            No items in ticket. Click + ADD on menu.
+            No items in ticket. Click + Add on menu.
           </div>
         ) : (
           items.map((item) => (
@@ -105,8 +105,8 @@ export default function OrderTicket({
                 <div style={{ fontWeight: '800', fontSize: '13px', color: '#000000' }}>
                   {item.name}
                 </div>
-                <div style={{ fontSize: '10px', color: '#64748b', textTransform: 'uppercase' }}>
-                  {item.customization || 'STANDARD COMBO // FRIES (R) + SODA'}
+                <div style={{ fontSize: '11px', color: '#64748b' }}>
+                  {item.customization || 'Standard Combo: Fries + Drink'}
                 </div>
               </div>
 
@@ -182,12 +182,12 @@ export default function OrderTicket({
 
       {/* Subtotal & Totals Box */}
       <div style={{ padding: '12px 0 8px 0', borderBottom: '2px solid #000000' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: '800', marginBottom: '4px' }}>
-          <span>SUBTOTAL:</span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: '700', marginBottom: '4px' }}>
+          <span>Subtotal:</span>
           <span style={{ fontFamily: 'var(--qb-mono)' }}>₱{subtotal.toFixed(2)}</span>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: '800', color: '#64748b', marginBottom: '8px' }}>
-          <span>TAX (0.00% FOOD):</span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: '700', color: '#64748b', marginBottom: '8px' }}>
+          <span>Tax (0.00%):</span>
           <span style={{ fontFamily: 'var(--qb-mono)' }}>₱{tax.toFixed(2)}</span>
         </div>
         <div style={{
@@ -197,7 +197,7 @@ export default function OrderTicket({
           paddingTop: '6px',
           borderTop: '1px solid #000000'
         }}>
-          <span style={{ fontSize: '16px', fontWeight: '900' }}>TOTAL DUE:</span>
+          <span style={{ fontSize: '16px', fontWeight: '900' }}>Total Due:</span>
           <span style={{ fontSize: '32px', fontWeight: '900', fontFamily: 'var(--qb-mono)' }}>
             ₱{total.toFixed(2)}
           </span>

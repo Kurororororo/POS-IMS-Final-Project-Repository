@@ -16,34 +16,34 @@ export default function StockMatrix({
         borderBottom: '1.5px solid #000000'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '12px', fontWeight: '900', textTransform: 'uppercase' }}>
-            SET-MEAL STOCK MATRIX
+          <span style={{ fontSize: '13px', fontWeight: '800' }}>
+            Stock Matrix
           </span>
           <span style={{
             backgroundColor: '#2563eb',
             color: '#ffffff',
-            fontSize: '9px',
-            fontWeight: '800',
+            fontSize: '10px',
+            fontWeight: '700',
             padding: '2px 6px',
-            letterSpacing: '0.5px'
+            letterSpacing: '0.2px'
           }}>
-            LIVE FEEDS
+            Live
           </span>
         </div>
-        <span style={{ fontSize: '10px', fontWeight: '800', color: '#64748b', textTransform: 'uppercase' }}>
-          SORTED BY SKU PRIORITY
+        <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b' }}>
+          Sorted by SKU priority
         </span>
       </div>
 
       {/* Matrix Table */}
       <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
         <thead>
-          <tr style={{ borderBottom: '1px solid #000000', fontSize: '10px', textTransform: 'uppercase', color: '#475569' }}>
-            <th style={{ padding: '8px 14px', fontWeight: '800' }}>SET MEAL NAME</th>
-            <th style={{ padding: '8px 14px', fontWeight: '800', textAlign: 'center' }}>CURRENT STOCK</th>
-            <th style={{ padding: '8px 14px', fontWeight: '800', textAlign: 'center' }}>REORDER PAR</th>
-            <th style={{ padding: '8px 14px', fontWeight: '800', textAlign: 'center' }}>STATUS</th>
-            <th style={{ padding: '8px 14px', fontWeight: '800', textAlign: 'right' }}>ACTIONS</th>
+          <tr style={{ borderBottom: '1px solid #000000', fontSize: '11px', color: '#475569' }}>
+            <th style={{ padding: '8px 14px', fontWeight: '700' }}>Item Name</th>
+            <th style={{ padding: '8px 14px', fontWeight: '700', textAlign: 'center' }}>Current Stock</th>
+            <th style={{ padding: '8px 14px', fontWeight: '700', textAlign: 'center' }}>Reorder Par</th>
+            <th style={{ padding: '8px 14px', fontWeight: '700', textAlign: 'center' }}>Status</th>
+            <th style={{ padding: '8px 14px', fontWeight: '700', textAlign: 'right' }}>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -60,12 +60,12 @@ export default function StockMatrix({
                       border: '1px solid #000000',
                       backgroundColor: '#000000',
                       color: '#ffffff',
-                      fontSize: '9px',
-                      fontWeight: '800',
+                      fontSize: '10px',
+                      fontWeight: '700',
                       padding: '2px 4px',
-                      letterSpacing: '0.5px'
+                      letterSpacing: '0.2px'
                     }}>
-                      {item.sku || `${(item.category || 'ITEM').toUpperCase()} #${item.id}`}
+                      {item.sku || `${(item.category || 'Item').toUpperCase()} #${item.id}`}
                     </span>
                     <strong style={{ fontSize: '12px' }}>{item.name}</strong>
                   </div>
@@ -98,14 +98,12 @@ export default function StockMatrix({
                 {/* Status Badge */}
                 <td style={{ padding: '10px 14px', textAlign: 'center' }}>
                   <span style={{
-                    fontSize: '9.5px',
-                    fontWeight: '800',
-                    padding: '3px 6px',
+                    fontSize: '11px',
+                    fontWeight: '700',
+                    padding: '3px 7px',
                     border: '1px solid',
                     borderColor: isCritical ? '#dc2626' : (isLow ? '#d97706' : '#000000'),
-                    color: isCritical ? '#dc2626' : (isLow ? '#d97706' : '#000000'),
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.5px'
+                    color: isCritical ? '#dc2626' : (isLow ? '#d97706' : '#000000')
                   }}>
                     {item.status}
                   </span>
@@ -121,14 +119,13 @@ export default function StockMatrix({
                         backgroundColor: '#2563eb',
                         color: '#ffffff',
                         border: 'none',
-                        padding: '4px 8px',
-                        fontSize: '10px',
-                        fontWeight: '800',
-                        cursor: 'pointer',
-                        textTransform: 'uppercase'
+                        padding: '4px 10px',
+                        fontSize: '11px',
+                        fontWeight: '700',
+                        cursor: 'pointer'
                       }}
                     >
-                      + STOCK IN
+                      + Stock In
                     </button>
                     <button
                       type="button"
@@ -137,14 +134,13 @@ export default function StockMatrix({
                         backgroundColor: '#ffffff',
                         color: '#000000',
                         border: '1px solid #000000',
-                        padding: '4px 8px',
-                        fontSize: '10px',
-                        fontWeight: '800',
-                        cursor: 'pointer',
-                        textTransform: 'uppercase'
+                        padding: '4px 10px',
+                        fontSize: '11px',
+                        fontWeight: '700',
+                        cursor: 'pointer'
                       }}
                     >
-                      LOG WASTE
+                      Log Waste
                     </button>
                   </div>
                 </td>

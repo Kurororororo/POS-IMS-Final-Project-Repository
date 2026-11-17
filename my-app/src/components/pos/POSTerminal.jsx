@@ -15,12 +15,12 @@ export default function POSTerminal({
   isManager = false
 }) {
   const [meals, setMeals] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState('ALL ITEMS');
+  const [selectedCategory, setSelectedCategory] = useState('All Items');
   const [searchQuery, setSearchQuery] = useState('');
   
   // Clean initial ticket: starts completely empty on sign-in
   const [orderNumber, setOrderNumber] = useState(1);
-  const [orderType, setOrderType] = useState('DINE IN');
+  const [orderType, setOrderType] = useState('Dine In');
   const [cartItems, setCartItems] = useState([]);
   const [cashTendered, setCashTendered] = useState(0);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -61,7 +61,7 @@ export default function POSTerminal({
         mealId: mealId,
         sku: meal.sku,
         name: meal.name,
-        customization: 'STANDARD COMBO // FRIES (R) + SODA',
+        customization: 'Standard Combo: Fries + Drink',
         price: Number(meal.price || meal.unitPrice || 0),
         quantity: 1
       }];
@@ -139,8 +139,8 @@ export default function POSTerminal({
   return (
     <div className="qb-app-container" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header
-        terminalName="REGISTER 04"
-        terminalMode="TERMINAL MODE // CASH ONLY CHECKOUT"
+        terminalName="Register 04"
+        terminalMode="Cash Only Checkout"
         cashier={{ name: currentUser?.name || 'Cashier', role: currentUser?.role || 'Cashier', shift: 'Active Session' }}
         showCashier={true}
         showSwitchUser={true}
@@ -206,11 +206,11 @@ export default function POSTerminal({
         borderTop: '1px solid #000000',
         display: 'flex',
         justifyContent: 'flex-end',
-        fontSize: '10px',
-        fontWeight: '800',
-        letterSpacing: '0.5px'
+        fontSize: '11px',
+        fontWeight: '700',
+        letterSpacing: '0.2px'
       }}>
-        © QUICKBITE OS. ALL RIGHTS RESERVED.
+        © QuickBite. All rights reserved.
       </footer>
     </div>
   );
