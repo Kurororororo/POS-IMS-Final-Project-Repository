@@ -138,7 +138,7 @@ public class AuthController : ControllerBase
             {
                 Success = true,
                 Message = "Authentication successful",
-                Token = token,
+                Token = null, // Token is exclusively transmitted via HttpOnly cookie; never exposed in response body
                 Role = primaryRole,
                 User = new UserProfileDto
                 {

@@ -2,7 +2,7 @@
 // Connects to ASP.NET Core Web API & Supabase PostgreSQL
 // Security: Uses HttpOnly cookies for session management (no tokens in LocalStorage)
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || '/api';
 
 class ApiService {
   async getCurrentUser() {
@@ -27,7 +27,8 @@ class ApiService {
       ...(options.headers || {})
     };
 
-    // credentials: 'include' ensures HttpOnly session cookies are sent cross-origin
+    // credentials: 'include' ensures HttpOnly session cookies are automatically sent.
+    // When proxied via vercel.json, this cookie is 1st-party/same-site (no Bearer fallback needed).
     const config = {
       ...options,
       credentials: 'include',
@@ -58,9 +59,9 @@ class ApiService {
     }
 
     if (!response.ok) {
-      // If 401 occurs on an already-authenticated endpoint (token expired), broadcast logout
-      // Do NOT trigger this on /auth/login so the invalid credential error displays cleanly
-      if (response.status === 401 && endpoint !== '/auth/login') {
+      // Only broadcast logout if 401 happens on an authenticated session
+      // (exclude /auth/login and initial /auth/me verification to avoid premature redirects)
+      if (response.status === 401 && endpoint !== '/auth/login' && endpoint !== '/auth/me') {
         window.dispatchEvent(new Event('qb-auth-logout'));
       }
 
@@ -89,7 +90,8 @@ class ApiService {
       rememberWorkstation: Boolean(rememberWorkstation)
     };
 
-    // The backend sets the HttpOnly cookie in the Set-Cookie response header
+    // The backend sets the HttpOnly cookie in the Set-Cookie response header.
+    // The JWT is no longer returned in the response body or stored in JS.
     const res = await this.request('/auth/login', {
       method: 'POST',
       body: JSON.stringify(payload)

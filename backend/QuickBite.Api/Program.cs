@@ -42,6 +42,15 @@ foreach (var path in candidateEnvPaths)
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Configure forwarded headers for Render / Docker reverse proxy (SSL termination)
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor |
+                               Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 // 1. Relational Database (Supabase PostgreSQL via Npgsql)
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
                        ?? builder.Configuration["DATABASE_URL"]
@@ -155,12 +164,12 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<ITokenService, TokenService>();
 
 // 5. CORS for React Frontend (Vite & Vercel)
-// Note: When AllowCredentials is used, browsers strictly forbid wildcard ("*") origins.
-// Only explicit frontend origins (e.g. Vercel deployment URL and local development ports) are allowed.
+// Strict exact-origin allowlist: No wildcard domains when AllowCredentials() is enabled.
 var rawOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
     ?? Environment.GetEnvironmentVariable("ALLOWED_ORIGINS")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
     ?? new[]
     {
+        "https://pos-ims-final-project-repository.vercel.app",
         "http://localhost:5173",
         "http://localhost:3000",
         "http://localhost:4173",
@@ -169,7 +178,7 @@ var rawOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<str
         "http://127.0.0.1:4173"
     };
 
-var configuredOrigins = rawOrigins
+var allowedOrigins = rawOrigins
     .Where(o => !string.IsNullOrWhiteSpace(o) && o != "*")
     .Select(o => o.TrimEnd('/'))
     .Distinct()
@@ -179,7 +188,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins(configuredOrigins)
+        policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
@@ -193,6 +202,9 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+// Forward headers from reverse proxies (Render SSL termination)
+app.UseForwardedHeaders();
 
 if (args.Contains("--reset-blank-slate"))
 {

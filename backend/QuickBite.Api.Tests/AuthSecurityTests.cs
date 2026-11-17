@@ -34,8 +34,15 @@ public class AuthSecurityTests : IClassFixture<TestWebApplicationFactory>
         response.EnsureSuccessStatusCode();
         var data = await response.Content.ReadFromJsonAsync<AuthResponse>();
         Assert.NotNull(data);
-        Assert.NotNull(data.Token);
-        return data.Token;
+        Assert.Null(data.Token); // Token is no longer returned in response body
+
+        Assert.True(response.Headers.Contains("Set-Cookie"));
+        var cookies = response.Headers.GetValues("Set-Cookie");
+        var jwtCookie = cookies.FirstOrDefault(c => c.StartsWith("qb_jwt="));
+        Assert.NotNull(jwtCookie);
+
+        var tokenValue = jwtCookie.Split(';')[0].Substring("qb_jwt=".Length);
+        return tokenValue;
     }
 
     [Fact]
