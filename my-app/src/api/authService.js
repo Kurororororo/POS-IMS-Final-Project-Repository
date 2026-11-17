@@ -1,5 +1,6 @@
 // Authentication & Authorization Service
-// Connects to ASP.NET Core Identity & JWT Web API endpoints (/api/auth/login)
+// Connects to ASP.NET Core Identity & JWT Web API endpoints (/api/auth/*)
+// HttpOnly cookie manages session security - no tokens stored in LocalStorage
 import { apiService } from './apiService';
 
 export const authService = {
@@ -21,16 +22,34 @@ export const authService = {
 
     return {
       success: true,
-      user,
-      token: res.token
+      user
     };
   },
 
-  getCurrentUser() {
-    return apiService.getCurrentUser();
+  async getCurrentUser() {
+    try {
+      const res = await apiService.getCurrentUser();
+      if (!res) return null;
+
+      const userRole = res.role || 'Cashier';
+      const normalizedRole = userRole.toLowerCase().includes('manage') || userRole.toLowerCase().includes('mgr')
+        ? 'Manager'
+        : 'Cashier';
+
+      return {
+        id: res.id,
+        name: res.name || (normalizedRole === 'Manager' ? 'Store Manager' : 'Cashier Operator'),
+        role: normalizedRole,
+        email: res.email || '',
+        empId: res.empId || (normalizedRole === 'Manager' ? 'MGR-001' : 'CSH-001'),
+        terminalLocation: res.terminalLocation || (normalizedRole === 'Manager' ? 'Store #842 - Managerial Station' : 'Store #842 - Front Register')
+      };
+    } catch {
+      return null;
+    }
   },
 
-  logout() {
-    apiService.logout();
+  async logout() {
+    await apiService.logout();
   }
 };

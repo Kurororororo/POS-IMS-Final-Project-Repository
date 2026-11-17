@@ -10,6 +10,11 @@ export default function LoginScreen({ onLoginSuccess = () => {} }) {
   const [modalContent, setModalContent] = useState(null);
 
   const handleSignIn = async ({ emailOrUsername, password, rememberWorkstation }) => {
+    if (!emailOrUsername?.trim() || !password) {
+      setErrorMessage('Please fill in all fields');
+      return;
+    }
+
     setIsLoading(true);
     setErrorMessage('');
     try {
@@ -17,10 +22,12 @@ export default function LoginScreen({ onLoginSuccess = () => {} }) {
       if (response && response.user) {
         onLoginSuccess(response.user);
       } else {
-        setErrorMessage('Authentication failed. Please verify your credentials.');
+        setErrorMessage('Invalid email or password');
       }
     } catch (err) {
-      setErrorMessage(err.message || 'Unable to connect to QuickBite Auth Service.');
+      // Displays exact API response message (400, 401, 423, 500)
+      // Or "Connection to API failed" if there is truly no network response
+      setErrorMessage(err.message || 'Connection to API failed. Please try again.');
     } finally {
       setIsLoading(false);
     }

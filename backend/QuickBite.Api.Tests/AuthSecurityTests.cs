@@ -129,7 +129,7 @@ public class AuthSecurityTests : IClassFixture<TestWebApplicationFactory>
         var data = await response.Content.ReadFromJsonAsync<AuthResponse>();
         Assert.NotNull(data);
         Assert.False(data.Success);
-        Assert.Contains("deactivated", data.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("Invalid email or password", data.Message);
     }
 
     [Fact]
@@ -193,5 +193,60 @@ public class AuthSecurityTests : IClassFixture<TestWebApplicationFactory>
         var jwt24h = handler.ReadJwtToken(token24h);
         var duration24h = jwt24h.ValidTo - jwt24h.ValidFrom;
         Assert.InRange(duration24h.TotalHours, 23.8, 24.2);
+    }
+
+    [Fact]
+    public async Task Login_WithMissingFields_Returns400()
+    {
+        var response = await _client.PostAsJsonAsync("/api/auth/login", new LoginRequest
+        {
+            UsernameOrEmail = "",
+            Password = ""
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var data = await response.Content.ReadFromJsonAsync<AuthResponse>();
+        Assert.NotNull(data);
+        Assert.Equal("Please fill in all fields", data.Message);
+    }
+
+    [Fact]
+    public async Task Login_WithWrongPassword_Returns401()
+    {
+        var response = await _client.PostAsJsonAsync("/api/auth/login", new LoginRequest
+        {
+            UsernameOrEmail = "cashier@quickbite.internal",
+            Password = "WrongPassword999!"
+        });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        var data = await response.Content.ReadFromJsonAsync<AuthResponse>();
+        Assert.NotNull(data);
+        Assert.Equal("Invalid email or password", data.Message);
+    }
+
+    [Fact]
+    public async Task Login_SetsHttpOnlyCookie_And_LogoutDeletesIt()
+    {
+        var loginResponse = await _client.PostAsJsonAsync("/api/auth/login", new LoginRequest
+        {
+            UsernameOrEmail = "cashier@quickbite.internal",
+            Password = "Password123!"
+        });
+
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+        Assert.True(loginResponse.Headers.Contains("Set-Cookie"));
+        var cookies = loginResponse.Headers.GetValues("Set-Cookie").ToList();
+        var jwtCookie = cookies.FirstOrDefault(c => c.Contains("qb_jwt"));
+        Assert.NotNull(jwtCookie);
+        Assert.Contains("httponly", jwtCookie, StringComparison.OrdinalIgnoreCase);
+
+        // Call Logout endpoint
+        var logoutResponse = await _client.PostAsync("/api/auth/logout", null);
+        Assert.Equal(HttpStatusCode.OK, logoutResponse.StatusCode);
+        Assert.True(logoutResponse.Headers.Contains("Set-Cookie"));
+        var logoutCookies = logoutResponse.Headers.GetValues("Set-Cookie").ToList();
+        var expiredJwtCookie = logoutCookies.FirstOrDefault(c => c.Contains("qb_jwt"));
+        Assert.NotNull(expiredJwtCookie);
     }
 }

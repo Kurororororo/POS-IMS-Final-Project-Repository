@@ -14,12 +14,29 @@ export default function App() {
   const isManager = (currentUser?.role || '').toLowerCase().includes('manage') || (currentUser?.role || '').toLowerCase().includes('mgr');
 
   useEffect(() => {
+    let isMounted = true;
+
+    // Determine login state on initial load by querying GET /api/auth/me using HttpOnly cookie
+    const checkSession = async () => {
+      try {
+        const user = await authService.getCurrentUser();
+        if (isMounted && user) {
+          handleLoginSuccess(user);
+        }
+      } catch {
+        // Not logged in or expired session - remain on LOGIN
+      }
+    };
+
+    checkSession();
+
     const handleAuthExpired = () => {
       setCurrentUser(null);
       setCurrentView('LOGIN');
     };
     window.addEventListener('qb-auth-logout', handleAuthExpired);
     return () => {
+      isMounted = false;
       window.removeEventListener('qb-auth-logout', handleAuthExpired);
     };
   }, []);
@@ -38,8 +55,8 @@ export default function App() {
     }
   };
 
-  const handleSwitchUser = () => {
-    authService.logout();
+  const handleSwitchUser = async () => {
+    await authService.logout();
     setCurrentUser(null);
     setCurrentView('LOGIN');
   };

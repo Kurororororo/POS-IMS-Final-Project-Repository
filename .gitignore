@@ -39,3 +39,4 @@ yarn-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+test_agent_write.txt

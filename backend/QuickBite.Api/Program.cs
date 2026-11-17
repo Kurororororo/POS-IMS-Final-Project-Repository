@@ -63,6 +63,11 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 
     // User settings
     options.User.RequireUniqueEmail = true;
+
+    // Lockout settings: 5 failed attempts locks account for 5 minutes
+    options.Lockout.AllowedForNewUsers = true;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    options.Lockout.MaxFailedAccessAttempts = 5;
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
@@ -113,6 +118,16 @@ builder.Services.AddAuthentication(options =>
     };
     options.Events = new JwtBearerEvents
     {
+        OnMessageReceived = context =>
+        {
+            // If token wasn't provided in Authorization header, extract from HttpOnly cookie
+            if (string.IsNullOrEmpty(context.Token) &&
+                context.Request.Cookies.TryGetValue("qb_jwt", out var cookieToken))
+            {
+                context.Token = cookieToken;
+            }
+            return Task.CompletedTask;
+        },
         OnTokenValidated = async context =>
         {
             var userManager = context.HttpContext.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
@@ -139,8 +154,10 @@ builder.Services.AddAuthorization();
 // 4. Custom Application Services
 builder.Services.AddScoped<ITokenService, TokenService>();
 
-// 5. CORS for React Frontend (Vite)
-var configuredOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+// 5. CORS for React Frontend (Vite & Vercel)
+// Note: When AllowCredentials is used, browsers strictly forbid wildcard ("*") origins.
+// Only explicit frontend origins (e.g. Vercel deployment URL and local development ports) are allowed.
+var rawOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
     ?? Environment.GetEnvironmentVariable("ALLOWED_ORIGINS")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
     ?? new[]
     {
@@ -151,6 +168,12 @@ var configuredOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").
         "http://127.0.0.1:3000",
         "http://127.0.0.1:4173"
     };
+
+var configuredOrigins = rawOrigins
+    .Where(o => !string.IsNullOrWhiteSpace(o) && o != "*")
+    .Select(o => o.TrimEnd('/'))
+    .Distinct()
+    .ToArray();
 
 builder.Services.AddCors(options =>
 {

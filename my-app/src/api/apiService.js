@@ -1,41 +1,22 @@
 // QuickBite Unified API Service
 // Connects to ASP.NET Core Web API & Supabase PostgreSQL
+// Security: Uses HttpOnly cookies for session management (no tokens in LocalStorage)
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-const TOKEN_KEY = 'qb_token';
-const USER_KEY = 'qb_user';
 
 class ApiService {
-  getToken() {
-    return localStorage.getItem(TOKEN_KEY);
+  async getCurrentUser() {
+    return await this.request('/auth/me', { method: 'GET' });
   }
 
-  setSession(token, user) {
-    if (token) {
-      localStorage.setItem(TOKEN_KEY, token);
-    } else {
-      localStorage.removeItem(TOKEN_KEY);
-    }
-    if (user) {
-      localStorage.setItem(USER_KEY, JSON.stringify(user));
-    } else {
-      localStorage.removeItem(USER_KEY);
-    }
-  }
-
-  getCurrentUser() {
+  async logout() {
     try {
-      const raw = localStorage.getItem(USER_KEY);
-      return raw ? JSON.parse(raw) : null;
+      await this.request('/auth/logout', { method: 'POST' });
     } catch {
-      return null;
+      // Ignore network errors during logout
+    } finally {
+      window.dispatchEvent(new Event('qb-auth-logout'));
     }
-  }
-
-  logout() {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
-    window.dispatchEvent(new Event('qb-auth-logout'));
   }
 
   async request(endpoint, options = {}) {
@@ -46,47 +27,56 @@ class ApiService {
       ...(options.headers || {})
     };
 
-    const token = this.getToken();
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-
+    // credentials: 'include' ensures HttpOnly session cookies are sent cross-origin
     const config = {
       ...options,
+      credentials: 'include',
       headers
     };
 
+    let response;
     try {
-      const response = await fetch(url, config);
+      response = await fetch(url, config);
+    } catch (networkErr) {
+      // Truly no response received (Render free tier waking up, offline, or CORS error)
+      const err = new Error('Connection to API failed. The server may be waking up or offline. Please try again.');
+      err.isNetworkError = true;
+      throw err;
+    }
 
-      if (response.status === 401) {
-        this.logout();
-        throw new Error('Unauthorized: Session expired or invalid token. Please log in again.');
-      }
-
-      const contentType = response.headers.get('content-type') || '';
-      let data = null;
+    const contentType = response.headers.get('content-type') || '';
+    let data = null;
+    try {
       if (contentType.includes('application/json')) {
         data = await response.json();
       } else {
         const text = await response.text();
         data = text ? { message: text } : null;
       }
+    } catch {
+      data = null;
+    }
 
-      if (!response.ok) {
-        const errorMsg = data?.message || data?.error || `HTTP ${response.status}: ${response.statusText}`;
-        const err = new Error(errorMsg);
-        err.status = response.status;
-        err.data = data;
-        throw err;
+    if (!response.ok) {
+      // If 401 occurs on an already-authenticated endpoint (token expired), broadcast logout
+      // Do NOT trigger this on /auth/login so the invalid credential error displays cleanly
+      if (response.status === 401 && endpoint !== '/auth/login') {
+        window.dispatchEvent(new Event('qb-auth-logout'));
       }
 
-      return data;
-    } catch (err) {
-      if (err.status) throw err;
-      // Network or connection error
-      throw new Error(`Unable to reach QuickBite API at ${API_BASE_URL}. Check if backend is running. (${err.message})`, { cause: err });
+      const errorMessage = data?.message || data?.error || (
+        response.status === 500
+          ? 'Something went wrong. Please try again.'
+          : `Request failed with status ${response.status}`
+      );
+
+      const error = new Error(errorMessage);
+      error.status = response.status;
+      error.data = data;
+      throw error;
     }
+
+    return data;
   }
 
   // ==========================================
@@ -98,14 +88,13 @@ class ApiService {
       password,
       rememberWorkstation: Boolean(rememberWorkstation)
     };
+
+    // The backend sets the HttpOnly cookie in the Set-Cookie response header
     const res = await this.request('/auth/login', {
       method: 'POST',
       body: JSON.stringify(payload)
     });
 
-    if (res && res.token) {
-      this.setSession(res.token, res.user || { role: res.role });
-    }
     return res;
   }
 

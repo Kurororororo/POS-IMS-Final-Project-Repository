@@ -118,7 +118,7 @@ export default function SignInCard({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
+      <form noValidate onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
         {/* Email or Staff Username */}
         <div>
           <label style={{
